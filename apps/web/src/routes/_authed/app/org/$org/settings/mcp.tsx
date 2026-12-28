@@ -184,19 +184,19 @@ function McpSettingsPage() {
 	return (
 		<div className="max-w-4xl space-y-8">
 			<header className="space-y-1">
-				<h1 className="text-3xl font-bold">MCP</h1>
-				<p className="max-w-2xl text-muted-foreground">{m.connect_any_chat_bot({ appName })}</p>
+				<h1 className="text-xl font-semibold tracking-tight">MCP</h1>
+				<p className="max-w-2xl text-muted-foreground text-sm">{m.connect_any_chat_bot({ appName })}</p>
 			</header>
 
 			<DemoModeAlert>{m.mcp_access_is_disabled()}</DemoModeAlert>
 
 			<section className="space-y-3">
-				<h2 className="text-lg font-semibold">{m.endpoint()}</h2>
+				<h2 className="text-base font-medium">{m.endpoint()}</h2>
 				<CopyField value={endpoint} label={m.endpoint()} className="max-w-xl" />
 			</section>
 
 			<section className="space-y-3">
-				<h2 className="text-lg font-semibold">{m.connect()}</h2>
+				<h2 className="text-base font-medium">{m.connect()}</h2>
 				<Tabs defaultValue={clients[0].value}>
 					<TabsList>
 						{clients.map((client) => (
@@ -222,7 +222,7 @@ function McpSettingsPage() {
 
 			<section className="space-y-3">
 				<div className="space-y-1">
-					<h2 className="text-lg font-semibold">{m.tools()}</h2>
+					<h2 className="text-base font-medium">{m.tools()}</h2>
 					{readOnlyDeployment && <p className="text-sm text-muted-foreground">{m.this_deployment_is_read()}</p>}
 				</div>
 				<Card className="gap-0 overflow-hidden py-0">

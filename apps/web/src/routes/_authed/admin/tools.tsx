@@ -246,8 +246,8 @@ function ToolsPage() {
 	return (
 		<div className="space-y-8">
 			<div className="space-y-2">
-				<h1 className="text-3xl font-bold tracking-tight">Tools</h1>
-				<p className="text-muted-foreground">
+				<h1 className="text-xl font-semibold tracking-tight">Tools</h1>
+				<p className="text-muted-foreground text-sm">
 					Run the onboarding analysis for any brand without creating it. Same pipeline as the wizard and
 					<code className="mx-1 rounded bg-muted px-1">POST /api/v1/tools/analyze</code>.
 				</p>

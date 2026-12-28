@@ -154,7 +154,7 @@ function PromptHeader({
 					{isMetaLoading ? (
 						<Skeleton className="h-8 w-[28rem] max-w-full" />
 					) : (
-						<h1 className="text-2xl font-semibold tracking-tight leading-tight break-words">{title}</h1>
+						<h1 className="text-xl font-semibold tracking-tight leading-tight break-words">{title}</h1>
 					)}
 				</div>
 				<div className="flex shrink-0 flex-wrap items-center gap-1.5">
@@ -177,10 +177,10 @@ function PromptHeader({
 			) : (
 				<div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
 					{promptMeta?.enabled ? (
-						<span className="inline-flex items-center gap-1.5 text-green-700">
+						<span className="inline-flex items-center gap-1.5 text-success">
 							<span className="relative flex h-2 w-2">
-								<span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
-								<span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
+								<span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
+								<span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
 							</span>
 							{m.active()}
 						</span>
@@ -356,12 +356,12 @@ function PromptHistoryPage() {
 		return (
 			<div className="space-y-6">
 				<div className="flex justify-between items-start">
-					<h1 className="text-3xl font-bold">{m.prompt_details()}</h1>
+					<h1 className="text-xl font-semibold tracking-tight">{m.prompt_details()}</h1>
 					<LookbackSelector onLookbackChange={handleLookbackChange} />
 				</div>
 				<Card>
 					<CardContent className="pt-6">
-						<div className="text-red-600 text-sm bg-red-50 p-3 rounded-md">{m.failed_to_load_prompt()}</div>
+						<div className="text-danger text-sm bg-danger/10 p-3 rounded-md">{m.failed_to_load_prompt()}</div>
 					</CardContent>
 				</Card>
 			</div>
@@ -371,7 +371,7 @@ function PromptHistoryPage() {
 	if (!isMetaLoading && !promptMeta) {
 		return (
 			<div className="space-y-6">
-				<h1 className="text-3xl font-bold">{m.prompt_details()}</h1>
+				<h1 className="text-xl font-semibold tracking-tight">{m.prompt_details()}</h1>
 				<Card>
 					<CardContent className="pt-6">
 						<div className="text-muted-foreground">{m.no_prompt_data_found()}</div>
@@ -554,7 +554,6 @@ function MentionsTab({
 						count: stat.count,
 						icon: <SiteIcon domain={domainFor(stat.name)} size="md" />,
 					}))}
-					defaultColor="#3b82f6"
 					customTotal={totalRuns || 1}
 					highlightLabel={brandName}
 				/>

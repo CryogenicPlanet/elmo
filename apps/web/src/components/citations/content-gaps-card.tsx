@@ -33,7 +33,7 @@ export function ContentGapsCard({
 					{pageItems.map((prompt) => (
 						<BrandPromptLink key={prompt.id} promptId={prompt.id} className="flex items-start gap-2.5 py-2 group">
 							<div className="shrink-0 mt-0.5">
-								<IconAlertTriangle className="h-3.5 w-3.5 text-amber-500" />
+								<IconAlertTriangle className="h-3.5 w-3.5 text-warning" />
 							</div>
 							<div className="min-w-0 flex-1">
 								<div className="flex items-center gap-1.5">

@@ -100,12 +100,12 @@ function ReportsPage() {
 	return (
 		<div className="space-y-8">
 			<div className="space-y-2">
-				<h1 className="text-3xl font-bold tracking-tight">Reports</h1>
-				<p className="text-muted-foreground">Generate one-time brand reports.</p>
+				<h1 className="text-xl font-semibold tracking-tight">Reports</h1>
+				<p className="text-muted-foreground text-sm">Generate one-time brand reports.</p>
 			</div>
 			<div className="space-y-6 max-w-4xl">
 				<div className="space-y-4">
-					<h2 className="text-2xl font-semibold">Create New Report</h2>
+					<h2 className="text-base font-medium">Create New Report</h2>
 
 					<form onSubmit={handleSubmit} className="space-y-4">
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -192,7 +192,7 @@ function ReportsPage() {
 						</div>
 
 						{submitError && <p className="text-sm text-destructive">{submitError}</p>}
-						{success && <p className="text-sm text-green-600">{success}</p>}
+						{success && <p className="text-sm text-success">{success}</p>}
 
 						<Button type="submit" disabled={createMutation.isPending} className="cursor-pointer">
 							{createMutation.isPending ? "Creating Report..." : "Create Report"}
@@ -201,7 +201,7 @@ function ReportsPage() {
 				</div>
 
 				<div className="space-y-4">
-					<h2 className="text-2xl font-semibold">Report History</h2>
+					<h2 className="text-base font-medium">Report History</h2>
 
 					{error && (
 						<Card>
@@ -228,12 +228,14 @@ function ReportsPage() {
 						!error && (
 							<div className="space-y-3">
 								{reports.map((report: any) => (
-									<div key={report.id} className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+									<div key={report.id} className="border bg-card px-4 py-3">
 										<div className="flex items-center justify-between">
 											<div className="flex-1 min-w-0">
-												<h3 className="font-semibold text-lg">
+												<h3 className="text-sm font-medium">
 													{report.brandName}{" "}
-													<span className="text-gray-600 font-normal">({extractDomain(report.brandWebsite)})</span>
+													<span className="font-normal text-muted-foreground">
+														({extractDomain(report.brandWebsite)})
+													</span>
 												</h3>
 											</div>
 											<div className="ml-4">

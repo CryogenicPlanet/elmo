@@ -152,7 +152,7 @@ function PlanHeaderCard({
 			</CardHeader>
 			<CardContent className="px-4">
 				<div className="flex items-baseline justify-center gap-1">
-					<span className="text-2xl font-bold tabular-nums">
+					<span className="font-mono text-2xl tabular-nums">
 						${(annual ? plan.annualPriceUsd : plan.monthlyPriceUsd).toLocaleString(getLocale())}
 					</span>
 					<span className="text-sm text-muted-foreground">{annual ? m.yr() : m.mo()}</span>
@@ -218,7 +218,7 @@ function Row({ label, cell }: { label: ReactNode; cell: (plan: PlanDefinition) =
 				return (
 					<div key={key} className="flex items-center justify-center border-b px-3 py-2 text-center text-sm">
 						{value === true ? (
-							<IconCheck className="size-4 text-emerald-600" aria-label={m.included()} />
+							<IconCheck className="size-4 text-success" aria-label={m.included()} />
 						) : value === false ? (
 							<IconMinus className="size-4 text-muted-foreground/40" aria-label={m.not_included()} />
 						) : (

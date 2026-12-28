@@ -140,7 +140,7 @@ export function TopUrlsCard({
 											{getCategoryLabel(citation.category)}
 										</Badge>
 										{citation.isNew && (
-											<Badge className="shrink-0 text-[10px] px-1.5 py-0 h-[18px] border-0 shadow-none bg-green-100 text-green-700">
+											<Badge className="shrink-0 text-[10px] px-1.5 py-0 h-[18px] border-0 shadow-none bg-success/10 text-success">
 												{m.new_badge()}
 											</Badge>
 										)}

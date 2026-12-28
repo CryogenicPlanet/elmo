@@ -90,23 +90,8 @@ export const METRIC_META: Record<LandscapeMetric, MetricMeta> = {
 	},
 };
 
-export const GRADE_STYLES: Record<Grade, { card: string; text: string; stroke: string; fill: string }> = {
-	good: {
-		card: "bg-emerald-50 border-emerald-200",
-		text: "text-emerald-700",
-		stroke: "#059669",
-		fill: "#a7f3d0",
-	},
-	fair: {
-		card: "bg-amber-50 border-amber-200",
-		text: "text-amber-700",
-		stroke: "#d97706",
-		fill: "#fde68a",
-	},
-	poor: {
-		card: "bg-rose-50 border-rose-200",
-		text: "text-rose-700",
-		stroke: "#e11d48",
-		fill: "#fecdd3",
-	},
+export const GRADE_COLORS: Record<Grade, string> = {
+	good: "var(--success)",
+	fair: "var(--warning)",
+	poor: "var(--danger)",
 };

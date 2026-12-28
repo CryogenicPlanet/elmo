@@ -50,8 +50,8 @@ function AdminUsers() {
 	return (
 		<div className="space-y-8">
 			<div className="space-y-2">
-				<h1 className="text-3xl font-bold tracking-tight">Users</h1>
-				<p className="text-muted-foreground">Find a user and view the app as they see it</p>
+				<h1 className="text-xl font-semibold tracking-tight">Users</h1>
+				<p className="text-muted-foreground text-sm">Find a user and view the app as they see it</p>
 			</div>
 
 			<Card>

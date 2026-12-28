@@ -70,7 +70,7 @@ export function FilterTriggerButton({
 			<span className="text-muted-foreground flex items-center">{icon}</span>
 			<span className="text-foreground">{label}</span>
 			{badgeCount !== undefined && badgeCount > 0 && (
-				<span className="ml-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-medium text-primary-foreground">
+				<span className="ml-0.5 flex h-4 min-w-4 items-center justify-center bg-brand/10 px-1 font-mono text-[10px] text-brand">
 					{badgeCount}
 				</span>
 			)}

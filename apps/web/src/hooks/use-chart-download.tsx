@@ -15,6 +15,8 @@ export function useChartDownload(fileName: string) {
 				backgroundColor: "#ffffff",
 				logging: false,
 				onclone: (clonedDoc) => {
+					// An exported chart is light whatever theme the page is in.
+					clonedDoc.documentElement.classList.remove("dark");
 					for (const el of clonedDoc.querySelectorAll(".print\\:hidden")) el.remove();
 				},
 			});

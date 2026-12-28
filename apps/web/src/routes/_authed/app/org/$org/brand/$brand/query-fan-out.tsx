@@ -151,7 +151,7 @@ function StatCard({ label, value, tip }: { label: string; value: React.ReactNode
 					{label}
 					<InfoTip>{tip}</InfoTip>
 				</div>
-				<div className="mt-1.5 text-2xl font-bold tabular-nums sm:text-3xl">{value}</div>
+				<div className="mt-1.5 font-mono text-2xl tabular-nums">{value}</div>
 			</CardContent>
 		</Card>
 	);

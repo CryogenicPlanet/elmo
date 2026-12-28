@@ -940,7 +940,7 @@ function ReportRenderPage() {
 	const model = buildReportModel(report);
 
 	return (
-		<div className="max-w-[780px] mx-auto bg-white print:max-w-none text-slate-900">
+		<div className="light max-w-[780px] mx-auto bg-white print:max-w-none text-slate-900">
 			<CoverPage report={report} branding={branding} model={model} />
 
 			<CompetitiveOverviewPage report={report} branding={branding} model={model} />

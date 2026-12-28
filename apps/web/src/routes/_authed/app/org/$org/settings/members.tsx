@@ -82,7 +82,7 @@ function TeamSettingsPage() {
 
 	return (
 		<div className="space-y-6">
-			<h1 className="text-3xl font-bold">{m.team()}</h1>
+			<h1 className="text-xl font-semibold tracking-tight">{m.team()}</h1>
 
 			{error && (
 				<Alert variant="destructive">
@@ -131,7 +131,7 @@ function TeamSettingsPage() {
 			</form>
 
 			<div className="space-y-3">
-				<h2 className="text-lg font-semibold">{m.members()}</h2>
+				<h2 className="text-base font-medium">{m.members()}</h2>
 				<div className="divide-y rounded-md border">
 					{members.map((member) => (
 						<div key={member.id} className="flex items-center justify-between gap-3 p-3">
@@ -154,7 +154,7 @@ function TeamSettingsPage() {
 
 			{invitations.length > 0 && (
 				<div className="space-y-3">
-					<h2 className="text-lg font-semibold">{m.pending_invitations()}</h2>
+					<h2 className="text-base font-medium">{m.pending_invitations()}</h2>
 					<div className="divide-y rounded-md border">
 						{invitations.map((inv) => (
 							<div key={inv.id} className="flex items-center justify-between gap-3 p-3">

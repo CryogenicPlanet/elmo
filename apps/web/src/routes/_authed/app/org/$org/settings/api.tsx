@@ -7,13 +7,14 @@ import { DEFAULT_APP_NAME } from "@workspace/config/constants";
 import { Card } from "@workspace/ui/components/card";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense } from "react";
 import { CodeBlock } from "@/components/code-block";
 import { CopyField } from "@/components/copy-button";
 import { DemoModeAlert } from "@/components/demo-mode-alert";
 import { useAppOrigin } from "@/hooks/use-app-origin";
 import { useBranding, useDeploymentFeatures, useDeploymentMode } from "@/hooks/use-deployment-features";
 import { pageHead } from "@/lib/route-head";
+import { useIsDark } from "@/lib/theme";
 import { m } from "@/paraglide/messages";
 
 const OPENAPI_PATH = "/api/v1/openapi.json";
@@ -35,8 +36,8 @@ function ApiSettingsPage() {
 	return (
 		<div className="space-y-6">
 			<header className="space-y-1">
-				<h1 className="text-3xl font-bold">{m.api_docs()}</h1>
-				<p className="max-w-2xl text-muted-foreground">{m.programmatic_interface_for_app_name({ appName })}</p>
+				<h1 className="text-xl font-semibold tracking-tight">{m.api_docs()}</h1>
+				<p className="max-w-2xl text-muted-foreground text-sm">{m.programmatic_interface_for_app_name({ appName })}</p>
 			</header>
 
 			<DemoModeAlert>{m.api_access_is_disabled()}</DemoModeAlert>
@@ -94,7 +95,7 @@ function SdkSection({ baseUrl }: { baseUrl: string }) {
 	return (
 		<section className="max-w-4xl space-y-3">
 			<div className="space-y-1">
-				<h2 className="text-lg font-semibold">{m.sdks()}</h2>
+				<h2 className="text-base font-medium">{m.sdks()}</h2>
 				<p className="text-sm text-muted-foreground">{m.typed_clients_for_this()}</p>
 			</div>
 			<Tabs defaultValue={sdks[0].value}>
@@ -119,12 +120,7 @@ function SdkSection({ baseUrl }: { baseUrl: string }) {
 
 /** Scalar mounts a Vue app against a real element, so it is client-only. */
 function ApiReferenceEmbed() {
-	const [darkMode, setDarkMode] = useState<boolean | null>(null);
-
-	useEffect(() => {
-		setDarkMode(document.documentElement.classList.contains("dark"));
-	}, []);
-
+	const darkMode = useIsDark();
 	if (darkMode === null) return <ReferenceSkeleton />;
 
 	return (

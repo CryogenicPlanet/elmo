@@ -111,8 +111,8 @@ function ActivatingOrganization({ organizationId }: { organizationId?: string })
 	return (
 		<div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 p-8 text-center">
 			<Spinner className="size-8 text-muted-foreground" />
-			<h1 className="text-2xl font-bold">{m.activating_your_organization()}</h1>
-			<p className="text-muted-foreground">{m.payment_received_finishing_setup()}</p>
+			<h1 className="text-xl font-semibold tracking-tight">{m.activating_your_organization()}</h1>
+			<p className="text-muted-foreground text-sm">{m.payment_received_finishing_setup()}</p>
 		</div>
 	);
 }
@@ -153,8 +153,8 @@ function PlanPicker({ paywall }: { paywall: PaywallRequired }) {
 	return (
 		<div className="mx-auto max-w-6xl space-y-8 p-8">
 			<div className="space-y-2 text-center">
-				<h1 className="text-3xl font-bold">{m.choose_your_plan()}</h1>
-				<p className="text-muted-foreground">{m.start_tracking_how_ai()}</p>
+				<h1 className="text-xl font-semibold tracking-tight">{m.choose_your_plan()}</h1>
+				<p className="text-muted-foreground text-sm">{m.start_tracking_how_ai()}</p>
 				<div className="flex items-center justify-center gap-3 pt-2">
 					<span className={annual ? "text-muted-foreground" : "font-medium"}>{m.monthly()}</span>
 					<Switch checked={annual} onCheckedChange={setAnnual} aria-label={m.annual_billing()} />

@@ -44,12 +44,10 @@ export function LookbackSelector({ defaultPeriod, onLookbackChange }: LookbackSe
 	};
 
 	const segmentClass = (selected: boolean) =>
-		`px-3 py-1 text-sm rounded cursor-pointer ${
-			selected ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-		}`;
+		`cursor-pointer px-3 font-mono text-xs ${selected ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground"}`;
 
 	return (
-		<div className="flex rounded-md bg-muted p-1">
+		<div className="flex h-8 divide-x border bg-card">
 			{LOOKBACK_PERIODS.map((period) => (
 				<button
 					key={period}

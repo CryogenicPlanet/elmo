@@ -46,6 +46,8 @@ export function useChartExport(fileName: string) {
 					backgroundColor: "#ffffff",
 					logging: false,
 					useCORS: true,
+					// An exported chart is light whatever theme the page is in.
+					onclone: (clonedDoc) => clonedDoc.documentElement.classList.remove("dark"),
 				});
 
 				const link = document.createElement("a");

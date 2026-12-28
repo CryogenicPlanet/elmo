@@ -241,13 +241,13 @@ function ActivityIndicator({ added, removed }: { added: number; removed: number 
 	return (
 		<div className="flex items-center gap-2">
 			{added > 0 && (
-				<div className="flex items-center text-green-600">
+				<div className="flex items-center text-success">
 					<TrendingUp className="h-4 w-4 mr-1" />
 					<span>+{added}</span>
 				</div>
 			)}
 			{removed > 0 && (
-				<div className="flex items-center text-red-600">
+				<div className="flex items-center text-danger">
 					<TrendingDown className="h-4 w-4 mr-1" />
 					<span>-{removed}</span>
 				</div>
@@ -297,7 +297,7 @@ function BrandStatsRow({ brand, onUpdate }: { brand: BrandStats; onUpdate: () =>
 			<TableCell className="text-right">{brand.promptRuns30Days?.toLocaleString(getLocale()) || 0}</TableCell>
 			<TableCell>
 				{brand.lastPromptRunAt ? (
-					<span className={`text-sm ${isOverdue ? "text-red-600 font-semibold" : ""}`}>
+					<span className={`text-sm ${isOverdue ? "text-danger font-semibold" : ""}`}>
 						{new Date(brand.lastPromptRunAt).toLocaleDateString(getLocale())}
 					</span>
 				) : (
@@ -420,8 +420,8 @@ function AdminDashboard() {
 		<div className="space-y-8">
 			<div className="flex items-center justify-between">
 				<div className="space-y-2">
-					<h1 className="text-3xl font-bold tracking-tight">Admin Dashboard</h1>
-					<p className="text-muted-foreground">Monitor and manage brands, prompts, and job scheduling</p>
+					<h1 className="text-xl font-semibold tracking-tight">Admin Dashboard</h1>
+					<p className="text-muted-foreground text-sm">Monitor and manage brands, prompts, and job scheduling</p>
 				</div>
 			</div>
 
@@ -433,15 +433,15 @@ function AdminDashboard() {
 					</CardHeader>
 					<CardContent className="p-0 pb-4">
 						<ChartContainer
-							config={{ count: { label: "Total Brands", color: "#3b82f6" } }}
+							config={{ count: { label: "Total Brands", color: "var(--brand)" } }}
 							className="h-[120px] w-full px-4"
 						>
 							<ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 1, height: 1 }}>
 								<AreaChart data={brandsOverTime}>
 									<defs>
 										<linearGradient id="fillBrands" x1="0" y1="0" x2="0" y2="1">
-											<stop offset="5%" stopColor="#3b82f6" stopOpacity={0.8} />
-											<stop offset="95%" stopColor="#3b82f6" stopOpacity={0.1} />
+											<stop offset="5%" stopColor="var(--brand)" stopOpacity={0.8} />
+											<stop offset="95%" stopColor="var(--brand)" stopOpacity={0.1} />
 										</linearGradient>
 									</defs>
 									<CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -458,7 +458,7 @@ function AdminDashboard() {
 										isAnimationActive={false}
 										content={<ChartTooltipContent className="min-w-[180px]" labelFormatter={tooltipLabelFormatter} />}
 									/>
-									<Area type="monotone" dataKey="count" stroke="#3b82f6" fill="url(#fillBrands)" strokeWidth={2} />
+									<Area type="monotone" dataKey="count" stroke="var(--brand)" fill="url(#fillBrands)" strokeWidth={2} />
 								</AreaChart>
 							</ResponsiveContainer>
 						</ChartContainer>
@@ -472,15 +472,15 @@ function AdminDashboard() {
 					</CardHeader>
 					<CardContent className="p-0 pb-4">
 						<ChartContainer
-							config={{ count: { label: "Active Brands", color: "#22c55e" } }}
+							config={{ count: { label: "Active Brands", color: "var(--success)" } }}
 							className="h-[120px] w-full px-4"
 						>
 							<ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 1, height: 1 }}>
 								<AreaChart data={activeBrandsOverTime}>
 									<defs>
 										<linearGradient id="fillActiveBrands" x1="0" y1="0" x2="0" y2="1">
-											<stop offset="5%" stopColor="#22c55e" stopOpacity={0.8} />
-											<stop offset="95%" stopColor="#22c55e" stopOpacity={0.1} />
+											<stop offset="5%" stopColor="var(--success)" stopOpacity={0.8} />
+											<stop offset="95%" stopColor="var(--success)" stopOpacity={0.1} />
 										</linearGradient>
 									</defs>
 									<CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -500,7 +500,7 @@ function AdminDashboard() {
 									<Area
 										type="monotone"
 										dataKey="count"
-										stroke="#22c55e"
+										stroke="var(--success)"
 										fill="url(#fillActiveBrands)"
 										strokeWidth={2}
 									/>
@@ -520,8 +520,8 @@ function AdminDashboard() {
 					<CardContent className="p-0 pb-4">
 						<ChartContainer
 							config={{
-								enabled: { label: "Enabled", color: "#10b981" },
-								disabled: { label: "Disabled", color: "#ef4444" },
+								enabled: { label: "Enabled", color: "var(--success)" },
+								disabled: { label: "Disabled", color: "var(--danger)" },
 							}}
 							className="h-[120px] w-full px-4"
 						>
@@ -529,12 +529,12 @@ function AdminDashboard() {
 								<AreaChart data={promptsOverTime}>
 									<defs>
 										<linearGradient id="fillEnabled" x1="0" y1="0" x2="0" y2="1">
-											<stop offset="5%" stopColor="#10b981" stopOpacity={0.8} />
-											<stop offset="95%" stopColor="#10b981" stopOpacity={0.1} />
+											<stop offset="5%" stopColor="var(--success)" stopOpacity={0.8} />
+											<stop offset="95%" stopColor="var(--success)" stopOpacity={0.1} />
 										</linearGradient>
 										<linearGradient id="fillDisabled" x1="0" y1="0" x2="0" y2="1">
-											<stop offset="5%" stopColor="#ef4444" stopOpacity={0.8} />
-											<stop offset="95%" stopColor="#ef4444" stopOpacity={0.1} />
+											<stop offset="5%" stopColor="var(--danger)" stopOpacity={0.8} />
+											<stop offset="95%" stopColor="var(--danger)" stopOpacity={0.1} />
 										</linearGradient>
 									</defs>
 									<CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -567,8 +567,8 @@ function AdminDashboard() {
 										type="monotone"
 										dataKey="disabled"
 										stackId="a"
-										stroke="#ef4444"
-										fill="#ef4444"
+										stroke="var(--danger)"
+										fill="var(--danger)"
 										fillOpacity={0.6}
 										strokeWidth={2}
 									/>
@@ -576,8 +576,8 @@ function AdminDashboard() {
 										type="monotone"
 										dataKey="enabled"
 										stackId="a"
-										stroke="#10b981"
-										fill="#10b981"
+										stroke="var(--success)"
+										fill="var(--success)"
 										fillOpacity={0.6}
 										strokeWidth={2}
 									/>
@@ -596,7 +596,10 @@ function AdminDashboard() {
 						</CardDescription>
 					</CardHeader>
 					<CardContent className="p-0 pb-4">
-						<ChartContainer config={{ count: { label: "Runs", color: "#8b5cf6" } }} className="h-[120px] w-full px-4">
+						<ChartContainer
+							config={{ count: { label: "Runs", color: "var(--brand)" } }}
+							className="h-[120px] w-full px-4"
+						>
 							<ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 1, height: 1 }}>
 								<BarChart data={runsOverTime}>
 									<CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -613,7 +616,7 @@ function AdminDashboard() {
 										isAnimationActive={false}
 										content={<ChartTooltipContent className="min-w-[180px]" labelFormatter={tooltipLabelFormatter} />}
 									/>
-									<Bar dataKey="count" fill="#8b5cf6" radius={[4, 4, 0, 0]} />
+									<Bar dataKey="count" fill="var(--brand)" />
 								</BarChart>
 							</ResponsiveContainer>
 						</ChartContainer>

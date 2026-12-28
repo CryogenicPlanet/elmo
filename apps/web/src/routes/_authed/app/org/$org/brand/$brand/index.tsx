@@ -80,7 +80,7 @@ function StatWithTooltip({
 			<TooltipTrigger render={<div className="flex items-center gap-2 cursor-help" />}>
 				<Icon className="h-4 w-4 flex-shrink-0" />
 				<span>
-					<span className="font-semibold text-foreground">{value}</span> {label}
+					<span className="font-mono text-foreground tabular-nums">{value}</span> {label}
 				</span>
 				<IconInfoCircle className="h-3.5 w-3.5 opacity-50" />
 			</TooltipTrigger>
@@ -133,7 +133,7 @@ function TrackingStats({
 }) {
 	if (loading) {
 		return (
-			<div className="flex flex-wrap justify-center items-center gap-x-8 gap-y-3 text-sm text-muted-foreground">
+			<div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
 				{STAT_PLACEHOLDERS.map(({ label, icon: Icon }) => (
 					<div key={label} className="flex items-center gap-2">
 						<Icon className="h-4 w-4 flex-shrink-0" />
@@ -145,7 +145,7 @@ function TrackingStats({
 	}
 
 	return (
-		<div className="flex flex-wrap justify-center items-center gap-x-8 gap-y-3 text-sm text-muted-foreground">
+		<div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
 			<StatWithTooltip
 				icon={IconList}
 				label={m.prompts_tracked()}
@@ -224,10 +224,10 @@ function AwaitingFirstEvaluation({ totalPrompts, hasPrompts }: { totalPrompts: n
 
 	return (
 		<div className="flex flex-1 flex-col items-center justify-center p-8 max-w-xl mx-auto text-center">
-			<div className="rounded-full bg-muted p-4 mb-6">
+			<div className="mb-6 border bg-card p-4">
 				<IconClock className="h-10 w-10 text-muted-foreground" />
 			</div>
-			<h2 className="text-2xl font-bold mb-3">
+			<h2 className="text-base font-medium mb-3">
 				{hasEnabledPrompts ? m.waiting_for_first_evaluation() : m.no_data_yet()}
 			</h2>
 			<p className="text-muted-foreground mb-6 text-balance">{message}</p>
@@ -259,7 +259,7 @@ function ResearchBrandData({ brandId, clientConfig }: { brandId: string; clientC
 	return (
 		<div className="space-y-6 max-w-2xl p-4">
 			<div className="space-y-2">
-				<h2 className="text-2xl font-bold">{m.research_brand_data()}</h2>
+				<h2 className="text-base font-medium">{m.research_brand_data()}</h2>
 				<p className="text-muted-foreground text-balance">{m.we_will_analyze_your()}</p>
 			</div>
 			<PromptWizard
@@ -294,7 +294,7 @@ function OverviewFigures({
 	const landscape = summary?.landscape;
 	return (
 		<>
-			<div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+			<div className="grid grid-cols-2 gap-px border bg-border xl:grid-cols-4">
 				{LANDSCAPE_METRICS.map((metric) => (
 					<HeadlineCard
 						key={metric}
@@ -352,10 +352,7 @@ function DashboardPage() {
 
 	return (
 		<div className="flex flex-1 flex-col">
-			{/* Wide screens fit the page to the viewport below the 4rem site header, the inset's margins and
-			    borders, and the page content's padding, so a long list of competitors scrolls inside the
-			    landscape instead of the page. */}
-			<div className="flex w-full max-w-[1600px] flex-col gap-4 xl:h-[max(40rem,calc(100svh-8rem-2px))]">
+			<div className="flex w-full max-w-[1600px] flex-col gap-4">
 				<PageHeader
 					title={m.overview()}
 					subtitle={m.how_ai_answers_talk()}

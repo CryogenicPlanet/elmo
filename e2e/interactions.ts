@@ -14,7 +14,7 @@ const ATTEMPT = 1_000;
 
 /** The trigger toggles, so a retry clicks only while the menu is still closed. */
 export async function openAccountMenu(page: Page): Promise<Locator> {
-	const trigger = page.getByRole("button", { name: "Account and organizations" });
+	const trigger = page.getByRole("button", { name: /^(Account and organizations|Switch Brand)$/ });
 	const menu = page.getByRole("menu");
 
 	await expect(async () => {

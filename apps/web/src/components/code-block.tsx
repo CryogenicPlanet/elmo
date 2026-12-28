@@ -7,7 +7,7 @@ export function CodeBlock({ code }: { code: string }) {
 			<pre className="overflow-x-auto rounded-md border bg-muted/40 px-3 pt-3 pb-2 pr-10 text-xs leading-relaxed">
 				<code>{code}</code>
 			</pre>
-			<CopyButton value={code} className="absolute right-2.5 top-2.25 text-muted-foreground" />
+			<CopyButton value={code} className="absolute top-2.25 right-2.5 bg-muted text-muted-foreground" />
 		</div>
 	);
 }

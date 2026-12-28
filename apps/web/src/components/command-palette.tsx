@@ -3,7 +3,6 @@ import { useHotkey } from "@tanstack/react-hotkeys";
 import { useQuery } from "@tanstack/react-query";
 import { type LinkProps, useHydrated, useLocation, useRouter } from "@tanstack/react-router";
 import { brandLinkParams, orgLinkParams } from "@workspace/lib/app-urls";
-import { Button } from "@workspace/ui/components/button";
 import {
 	Command,
 	CommandEmpty,
@@ -14,6 +13,13 @@ import {
 } from "@workspace/ui/components/command";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@workspace/ui/components/dialog";
 import { Kbd } from "@workspace/ui/components/kbd";
+import {
+	SidebarGroup,
+	SidebarMenu,
+	SidebarMenuButton,
+	SidebarMenuItem,
+	useSidebar,
+} from "@workspace/ui/components/sidebar";
 import { type ReactNode, useState } from "react";
 import { SiteIcon } from "@/components/site-icon";
 import { useDeploymentFeatures, useDeploymentMode } from "@/hooks/use-deployment-features";
@@ -26,7 +32,6 @@ import {
 import { useOrganizations } from "@/hooks/use-organizations";
 import { promptNamesQuery } from "@/hooks/use-prompts-summary";
 import { useViewer } from "@/hooks/use-route-context";
-import { useShellScope } from "@/hooks/use-shell-scope";
 import { adminNavItems } from "@/lib/admin-nav";
 import { brandNavGroups, organizationNavGroups } from "@/lib/shell-nav";
 import type { ShellScope } from "@/lib/shell-scope";
@@ -45,38 +50,35 @@ function matchesEveryWord(value: string, search: string, keywords: string[] = []
 		: 0;
 }
 
-export function CommandPalette() {
-	const scope = useShellScope();
+export function CommandPalette({ scope }: { scope: ShellScope }) {
 	const hydrated = useHydrated();
+	const { setOpenMobile } = useSidebar();
 	const [open, setOpen] = useState(false);
-	// A gate page has nowhere to send anyone, so it gets no palette either.
-	const available = !!scope && scope.section !== "account";
-
-	useHotkey("Mod+K", () => setOpen((current) => !current), { enabled: available });
-
-	if (!available) return null;
+	const close = () => {
+		setOpen(false);
+		setOpenMobile(false);
+	};
+	useHotkey("Mod+K", () => setOpen((current) => !current));
 
 	return (
 		<>
-			<Button
-				variant="outline"
-				size="sm"
-				onClick={() => setOpen(true)}
-				aria-label={m.search()}
-				className="cursor-pointer text-muted-foreground shadow-none hover:text-foreground sm:w-44 sm:justify-start"
-			>
-				<IconSearch />
-				<span className="hidden sm:inline">{m.search()}</span>
-				{hydrated && (
-					<Kbd className="ml-auto hidden sm:inline-flex">{/mac/i.test(navigator.platform) ? "⌘K" : m.ctrl_k()}</Kbd>
-				)}
-			</Button>
+			<SidebarGroup className="border-b border-sidebar-border">
+				<SidebarMenu>
+					<SidebarMenuItem>
+						<SidebarMenuButton onClick={() => setOpen(true)} className="text-muted-foreground">
+							<IconSearch />
+							<span>{m.search()}</span>
+							{hydrated && <Kbd className="ml-auto">{/mac/i.test(navigator.platform) ? "⌘K" : m.ctrl_k()}</Kbd>}
+						</SidebarMenuButton>
+					</SidebarMenuItem>
+				</SidebarMenu>
+			</SidebarGroup>
 			<Dialog open={open} onOpenChange={setOpen}>
 				<DialogContent showCloseButton={false} className="top-[18%] translate-y-0 overflow-hidden p-0 sm:max-w-xl">
 					<DialogTitle className="sr-only">{m.search()}</DialogTitle>
 					<DialogDescription className="sr-only">{m.jump_to_page_brand()}</DialogDescription>
 					<Command filter={matchesEveryWord}>
-						<PaletteItems scope={scope} onClose={() => setOpen(false)} />
+						<PaletteItems scope={scope} onClose={close} />
 					</Command>
 				</DialogContent>
 			</Dialog>

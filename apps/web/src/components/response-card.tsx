@@ -1,5 +1,6 @@
 import type { MentionAssessment, RunMentionAssessments } from "@workspace/lib/mentions";
 import { Badge } from "@workspace/ui/components/badge";
+import { Button } from "@workspace/ui/components/button";
 import { Card, CardContent, CardHeader } from "@workspace/ui/components/card";
 import { Separator } from "@workspace/ui/components/separator";
 import { Skeleton } from "@workspace/ui/components/skeleton";
@@ -32,6 +33,9 @@ const formatDate = (value: Date | string) => new Date(value).toLocaleString(getL
 const formatRawOutput = (rawOutput: unknown) =>
 	typeof rawOutput === "string" ? rawOutput : JSON.stringify(rawOutput, null, 2);
 
+/** About as many characters as fit above the fold on a wide screen. */
+const LONG_ANSWER = 900;
+
 export function ResponseCard({
 	run,
 	text,
@@ -48,10 +52,13 @@ export function ResponseCard({
 	domainFor: (name: string) => string | undefined;
 }) {
 	const [selected, setSelected] = useState<string | null>(null);
+	const [expanded, setExpanded] = useState(false);
+	const long = text.length > LONG_ANSWER;
+	const open = expanded || selected !== null;
 	const companies = mentionedCompanies(run, text, brandName);
 	const markRange = passageMark(companies.find((c) => c.name === selected));
 	const answerRef = useRef<HTMLDivElement>(null);
-	// The passage can sit below the answer box's fold, where marking it alone would show nothing.
+	// The passage can sit below the fold, where marking it alone would show nothing.
 	useEffect(() => {
 		if (selected) answerRef.current?.querySelector("[data-passage]")?.scrollIntoView({ block: "nearest" });
 	}, [selected]);
@@ -105,17 +112,36 @@ export function ResponseCard({
 
 				<div>
 					<span className="text-xs text-muted-foreground block mb-1.5">{m.llm_response()}</span>
-					<div ref={answerRef} className="rounded-md border bg-muted/30 p-4 max-h-64 overflow-auto">
+					<div
+						ref={answerRef}
+						className={cn(long && !open && "max-h-64 overflow-hidden mask-b-from-[calc(100%-3rem)]")}
+					>
 						<ResponseMarkdown highlight={highlight} markRange={markRange}>
 							{text}
 						</ResponseMarkdown>
 					</div>
+					{long && (
+						<Button
+							variant="link"
+							size="sm"
+							className="h-8 cursor-pointer px-0"
+							aria-expanded={open}
+							onClick={() => {
+								setExpanded(!open);
+								setSelected(null);
+							}}
+						>
+							{open ? m.show_less() : m.show_full_response()}
+						</Button>
+					)}
 				</div>
 
-				<div>
-					<span className="text-xs text-muted-foreground block mb-1.5">{m.raw_output()}</span>
-					<div className="rounded-md border bg-muted/20 p-4 max-h-64 overflow-auto">
-						<pre className="text-xs font-mono leading-relaxed whitespace-pre-wrap">
+				<details>
+					<summary className="w-fit cursor-pointer text-xs text-muted-foreground hover:text-foreground">
+						{m.raw_output()}
+					</summary>
+					<div className="mt-1.5">
+						<pre className="text-xs font-mono leading-relaxed break-words whitespace-pre-wrap">
 							<Highlighted
 								text={formatRawOutput(run.rawOutput)}
 								// The JSON shows strings escaped, so the term is too.
@@ -123,7 +149,7 @@ export function ResponseCard({
 							/>
 						</pre>
 					</div>
-				</div>
+				</details>
 			</CardContent>
 		</Card>
 	);

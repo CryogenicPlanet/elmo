@@ -26,7 +26,6 @@ type ColorMapping = {
 export type ProgressBarChartProps = {
 	items: ProgressBarItem[];
 	colorMapping?: ColorMapping;
-	defaultColor?: string;
 	trackColor?: string;
 	barHeight?: string;
 	/** Scale bars against the largest item or the sum of all items. */
@@ -65,9 +64,8 @@ function ItemLabel({
 export function ProgressBarChart({
 	items,
 	colorMapping = {},
-	defaultColor = "#3b82f6",
-	trackColor = "bg-primary/10",
-	barHeight = "h-2",
+	trackColor = "bg-muted",
+	barHeight = "h-1.5",
 	percentageMode = "max",
 	customTotal,
 	spacing = "space-y-4",
@@ -97,7 +95,7 @@ export function ProgressBarChart({
 			return colorMapping[item.category];
 		}
 
-		return defaultColor;
+		return "var(--brand)";
 	};
 
 	const calculatePercentage = (count: number): number => {
@@ -144,14 +142,14 @@ export function ProgressBarChart({
 								{item.action}
 							</div>
 							<div className="flex items-center gap-2 ml-2 shrink-0">
-								<span className="text-sm">{item.count.toLocaleString(getLocale())}</span>
+								<span className="font-mono text-xs tabular-nums">{item.count.toLocaleString(getLocale())}</span>
 								{item.suffix}
 							</div>
 						</div>
 						{item.subtitle && <p className="text-xs text-muted-foreground truncate -mt-1">{item.subtitle}</p>}
-						<div className={cn("relative w-full overflow-hidden rounded-full", trackColor, barHeight)}>
+						<div className={cn("w-full", trackColor, barHeight)}>
 							<div
-								className="h-full transition-all rounded-full"
+								className="h-full"
 								style={{
 									width: `${percentage}%`,
 									backgroundColor: color,

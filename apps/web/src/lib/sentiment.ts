@@ -18,7 +18,7 @@ export type SentimentFilterCounts = Record<SentimentFilter, number> & { all: num
 
 /**
  * Okabe–Ito hues, so positive and negative stay apart under the common colour-vision deficiencies.
- * `text` is a darker shade of `color` that keeps contrast on white.
+ * `text` is a shade of `color` that keeps contrast on the card.
  */
 export const SENTIMENT_STYLES: Record<Sentiment, { label: string; color: string; text: string; soft: string }> = {
 	positive: {
@@ -26,23 +26,23 @@ export const SENTIMENT_STYLES: Record<Sentiment, { label: string; color: string;
 			return m.positive();
 		},
 		color: "#009E73",
-		text: "text-[#00795a]",
+		text: "text-[#00795a] dark:text-[#3ecfa6]",
 		soft: "bg-[#009E73]/15",
 	},
 	neutral: {
 		get label() {
 			return m.neutral();
 		},
-		color: "#cbd5e1",
-		text: "text-slate-500",
-		soft: "bg-slate-200/70",
+		color: "var(--series-muted)",
+		text: "text-muted-foreground",
+		soft: "bg-muted",
 	},
 	mixed: {
 		get label() {
 			return m.mixed();
 		},
 		color: "#E69F00",
-		text: "text-[#a66f00]",
+		text: "text-[#8f6000] dark:text-[#f0b73d]",
 		soft: "bg-[#E69F00]/20",
 	},
 	negative: {
@@ -50,7 +50,7 @@ export const SENTIMENT_STYLES: Record<Sentiment, { label: string; color: string;
 			return m.negative();
 		},
 		color: "#D55E00",
-		text: "text-[#b34d00]",
+		text: "text-[#b34d00] dark:text-[#f58a45]",
 		soft: "bg-[#D55E00]/15",
 	},
 };

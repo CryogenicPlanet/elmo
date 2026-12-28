@@ -1,14 +1,15 @@
 import { IconArrowDown, IconArrowUp, IconInfoCircle } from "@tabler/icons-react";
 import { getModelMeta } from "@workspace/config/models";
 import { ModelIcon } from "@workspace/ui/brand/model-icon";
-import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card";
+import { Card, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { Skeleton } from "@workspace/ui/components/skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { cn } from "@workspace/ui/lib/utils";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { CompanyTrendChart } from "@/components/company-trend-chart";
 import { SiteIcon } from "@/components/site-icon";
-import { useCompanyColors } from "@/lib/company-colors";
+import { OTHERS_COLOR, useCompanyColors } from "@/lib/company-colors";
 import {
 	CHARTED_COMPETITORS,
 	chartedCompanies,
@@ -52,45 +53,32 @@ function LandscapeInfo({ metric }: { metric: LandscapeMetric }) {
 	);
 }
 
-/** One scale per measure for the grid's shading: the better the value, the deeper the blue. */
+/** One scale per measure for the grid's shading: the better the value, the deeper the shade. */
 function shade(metric: LandscapeMetric, value: number, maxShare: number): number {
 	if (metric === "position") return Math.max(0, Math.min(1, (4 - value) / 3));
 	if (metric === "share") return maxShare > 0 ? value / maxShare : 0;
 	return value;
 }
 
-function MetricSwitch({ value, onChange }: { value: LandscapeMetric; onChange: (metric: LandscapeMetric) => void }) {
+function MetricTabs({ value, onChange }: { value: LandscapeMetric; onChange: (metric: LandscapeMetric) => void }) {
 	return (
-		<div
-			role="tablist"
-			aria-label={m.measure()}
-			className="flex w-full rounded-lg bg-muted p-0.5 text-sm max-[380px]:text-xs sm:inline-flex sm:w-auto"
-		>
-			{LANDSCAPE_METRICS.map((metric) => (
-				<button
-					key={metric}
-					type="button"
-					role="tab"
-					aria-selected={metric === value}
-					onClick={() => onChange(metric)}
-					className={cn(
-						"flex-1 whitespace-nowrap rounded-md px-2 py-1 transition-colors max-[380px]:px-1.5 sm:flex-none sm:px-3",
-						metric === value ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground",
-					)}
-				>
-					{METRIC_META[metric].abbr ? (
-						<>
-							<span className="sm:hidden" title={METRIC_META[metric].short}>
-								{METRIC_META[metric].abbr}
-							</span>
-							<span className="max-sm:hidden">{METRIC_META[metric].short}</span>
-						</>
-					) : (
-						METRIC_META[metric].short
-					)}
-				</button>
-			))}
-		</div>
+		<Tabs value={value} onValueChange={(next) => onChange(next as LandscapeMetric)}>
+			<TabsList aria-label={m.measure()} className="px-4">
+				{LANDSCAPE_METRICS.map((metric) => {
+					const { abbr, short } = METRIC_META[metric];
+					return (
+						<TabsTrigger key={metric} value={metric}>
+							{abbr && (
+								<span className="sm:hidden" title={short}>
+									{abbr}
+								</span>
+							)}
+							<span className={abbr && "max-sm:hidden"}>{short}</span>
+						</TabsTrigger>
+					);
+				})}
+			</TabsList>
+		</Tabs>
 	);
 }
 
@@ -108,34 +96,10 @@ function SortArrow({ active, descending }: { active: boolean; descending: boolea
 	return <Arrow className={cn("absolute top-1/2 right-full mr-0.5 size-3 -translate-y-1/2", !active && "invisible")} />;
 }
 
-/**
- * Scrolls the grid's own scroller, never the page, so the brand's row shows between the sticky header and the bottom
- * edge. A brand already in view stays put.
- */
-function revealRow(row: HTMLTableRowElement) {
-	const table = row.closest("table");
-	const scroller = table?.parentElement;
-	if (!table || !scroller || scroller.scrollHeight <= scroller.clientHeight) return;
-	const header = table.tHead?.offsetHeight ?? 0;
-	const top = row.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
-	const bottom = top + row.offsetHeight;
-	if (top >= scroller.scrollTop + header && bottom <= scroller.scrollTop + scroller.clientHeight) return;
-	const visible = scroller.clientHeight - header;
-	scroller.scrollTop = top - header - (visible - row.offsetHeight) / 2;
-}
-
 /** Every company on one measure, overall and per model, best first unless a column header picks another order. */
 export function ModelGrid({ landscape, metric }: { landscape: Landscape; metric: LandscapeMetric }) {
 	const meta = METRIC_META[metric];
 	const [sort, setSort] = useState<GridSort>({ column: ALL_COLUMN, bestFirst: true });
-	const brandRow = useRef<HTMLTableRowElement>(null);
-	// Only on a new measure or new data: a column the user sorts by is theirs to scroll through.
-	const revealedFor = useRef<{ landscape: Landscape; metric: LandscapeMetric } | null>(null);
-	useEffect(() => {
-		if (revealedFor.current?.landscape === landscape && revealedFor.current.metric === metric) return;
-		revealedFor.current = { landscape, metric };
-		if (brandRow.current) revealRow(brandRow.current);
-	});
 	// A model can drop out of the landscape when the filters change; its sort falls back to the overall figure.
 	const column = sort.column === ALL_COLUMN || landscape.models.includes(sort.column) ? sort.column : ALL_COLUMN;
 	const sortValue = (company: LandscapeCompany) =>
@@ -158,8 +122,7 @@ export function ModelGrid({ landscape, metric }: { landscape: Landscape; metric:
 	);
 	return (
 		<table className="w-full text-sm">
-			{/* Sticky so the measure's columns stay labelled while a long field of competitors scrolls. */}
-			<thead className="sticky top-0 z-10 bg-card shadow-[inset_0_-1px_0_var(--border)]">
+			<thead className="border-b">
 				<tr className="text-xs text-muted-foreground">
 					{/* Takes whatever width the panel has to spare, keeping the figures together on the right. */}
 					<th className="py-2.5 pl-4">
@@ -205,11 +168,10 @@ export function ModelGrid({ landscape, metric }: { landscape: Landscape; metric:
 				{rows.map((company, i) => (
 					<tr
 						key={company.name}
-						ref={company.isBrand ? brandRow : undefined}
-						className={cn("border-b last:border-0", company.isBrand && "bg-blue-50/70")}
+						className={cn("border-b border-border/60 last:border-0", company.isBrand && "bg-brand/5")}
 					>
 						{/* Counts the rows in whatever order the grid is sorted, so it always reads top to bottom. */}
-						<td className="py-1.5 pl-4 text-right text-xs tabular-nums text-muted-foreground">{i + 1}</td>
+						<td className="py-1.5 pl-4 text-right font-mono text-xs tabular-nums text-muted-foreground">{i + 1}</td>
 						<td className="whitespace-nowrap py-1.5 pr-4 pl-3">
 							<span className="flex items-center gap-2">
 								<SiteIcon domain={company.domain ?? undefined} size="xs" />
@@ -217,14 +179,14 @@ export function ModelGrid({ landscape, metric }: { landscape: Landscape; metric:
 								<span
 									className={cn(
 										"max-w-28 truncate sm:max-w-none supports-[text-box:trim-both_cap_alphabetic]:py-1 [text-box:trim-both_cap_alphabetic]",
-										company.isBrand && "font-semibold",
+										company.isBrand && "font-medium",
 									)}
 								>
 									{company.name}
 								</span>
 							</span>
 						</td>
-						<td className="px-2 py-1.5 text-center font-semibold tabular-nums [text-box:trim-both_cap_alphabetic]">
+						<td className="px-2 py-1.5 text-center font-mono text-xs tabular-nums [text-box:trim-both_cap_alphabetic]">
 							{company.totals[metric] === null ? "—" : meta.format(company.totals[metric])}
 						</td>
 						{landscape.models.map((model) => {
@@ -232,12 +194,12 @@ export function ModelGrid({ landscape, metric }: { landscape: Landscape; metric:
 							return (
 								<td key={model} className="px-1 py-1">
 									<div
-										className="w-12 rounded-md py-1 text-center text-xs tabular-nums"
+										className="w-12 py-1 text-center font-mono text-xs tabular-nums"
 										style={{
 											background:
 												value === null
 													? undefined
-													: `rgba(37, 99, 235, ${0.06 + shade(metric, value, maxShare) * 0.34})`,
+													: `color-mix(in oklab, var(--brand) ${Math.round(5 + shade(metric, value, maxShare) * 33)}%, transparent)`,
 										}}
 									>
 										{value === null ? "—" : meta.format(value)}
@@ -257,42 +219,39 @@ export function CompetitiveLandscape({ landscape, loading }: { landscape?: Lands
 	const colors = useCompanyColors(landscape);
 	const meta = METRIC_META[metric];
 	return (
-		// On wide screens the page fits the viewport, so the card takes what's left and the grid scrolls within it.
-		<Card className="gap-0 xl:min-h-0 xl:flex-1 border-slate-200 bg-slate-50/70 py-0 shadow-none">
-			<CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4 px-5 pt-4 pb-0">
-				<div className="flex items-center gap-2">
-					<CardTitle className="text-base">{m.competitive_landscape()}</CardTitle>
-					<LandscapeInfo metric={metric} />
-				</div>
-				<MetricSwitch value={metric} onChange={setMetric} />
+		<Card className="gap-0 py-0">
+			<CardHeader className="flex items-center gap-2 px-4 pt-3.5 pb-1">
+				<CardTitle className="text-sm">{m.competitive_landscape()}</CardTitle>
+				<LandscapeInfo metric={metric} />
 			</CardHeader>
-			<CardContent className="grid gap-4 p-4 xl:min-h-0 xl:flex-1 xl:grid-cols-2 xl:grid-rows-[minmax(0,1fr)]">
-				<div className="h-[340px] min-w-0 rounded-lg border bg-card p-4 xl:h-auto">
+			<MetricTabs value={metric} onChange={setMetric} />
+			<div className="grid divide-y xl:grid-cols-2 xl:divide-x xl:divide-y-0">
+				<div className="min-w-0 p-4">
 					{loading || !landscape ? (
-						<Skeleton className="h-full w-full" />
+						<Skeleton className="h-[340px] w-full" />
 					) : (
 						<CompanyTrendChart
 							dates={landscape.dates}
 							companies={chartedCompanies(landscape, metric).map((c) => ({
 								name: c.name,
 								isBrand: c.isBrand,
-								color: colors.get(c.name) ?? "#94a3b8",
+								color: colors.get(c.name) ?? OTHERS_COLOR,
 								values: c.series[metric],
 							}))}
 							format={meta.format}
 							lowerIsBetter={lowerIsBetter(metric)}
-							height="fill"
+							height={340}
 						/>
 					)}
 				</div>
-				<div className="overflow-auto rounded-lg border bg-card sm:max-h-[480px] xl:max-h-none">
+				<div className="min-w-0 overflow-x-auto">
 					{loading || !landscape ? (
-						<Skeleton className="m-4 h-[260px] w-[420px]" />
+						<Skeleton className="m-4 h-[340px]" />
 					) : (
 						<ModelGrid landscape={landscape} metric={metric} />
 					)}
 				</div>
-			</CardContent>
+			</div>
 		</Card>
 	);
 }

@@ -1,4 +1,4 @@
-import type { Icon } from "@tabler/icons-react";
+import { type Icon, IconArrowLeft } from "@tabler/icons-react";
 import { Link, type LinkProps, useLocation, useRouter } from "@tanstack/react-router";
 import {
 	SidebarGroup,
@@ -9,6 +9,7 @@ import {
 	useSidebar,
 } from "@workspace/ui/components/sidebar";
 import { activeNavHref } from "@/lib/nav-active";
+import { m } from "@/paraglide/messages";
 
 export interface NavItem {
 	title: string;
@@ -22,7 +23,7 @@ export interface NavGroup {
 	items: NavItem[];
 }
 
-export function NavMain({ groups }: { groups: NavGroup[] }) {
+export function NavMain({ groups, showBack }: { groups: NavGroup[]; showBack: boolean }) {
 	const router = useRouter();
 	const { setOpenMobile } = useSidebar();
 	const { pathname } = useLocation();
@@ -39,8 +40,20 @@ export function NavMain({ groups }: { groups: NavGroup[] }) {
 
 	return (
 		<>
+			{showBack && (
+				<SidebarGroup className="border-b border-sidebar-border">
+					<SidebarMenu>
+						<SidebarMenuItem>
+							<SidebarMenuButton render={<Link to="/app" onClick={() => setOpenMobile(false)} />}>
+								<IconArrowLeft />
+								<span>{m.view_all_brands()}</span>
+							</SidebarMenuButton>
+						</SidebarMenuItem>
+					</SidebarMenu>
+				</SidebarGroup>
+			)}
 			{resolved.map((group) => (
-				<SidebarGroup key={group.label}>
+				<SidebarGroup key={group.label} className="border-b border-sidebar-border last:border-b-0">
 					<SidebarGroupLabel>{group.label}</SidebarGroupLabel>
 					<SidebarMenu>
 						{group.items.map(({ item, href }) => (

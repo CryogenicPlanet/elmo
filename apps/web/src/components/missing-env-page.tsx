@@ -21,7 +21,7 @@ export default function MissingEnvPage({ mode, missing }: MissingEnvPageProps) {
 		>
 			<div className="space-y-4 text-sm">
 				<p>{localHint}</p>
-				<ul className="space-y-3 rounded-md border bg-background p-4">
+				<ul className="space-y-3 border bg-card p-4">
 					{sortedMissing.map((item) => (
 						<li key={item.id} className="flex flex-col gap-1">
 							<span className="font-mono text-xs text-foreground">{item.label}</span>

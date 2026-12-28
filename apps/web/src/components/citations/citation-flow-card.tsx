@@ -77,7 +77,7 @@ function FlowList({
 								page.byModel[model] ? (
 									<span
 										key={model}
-										className="h-full rounded-full transition-opacity first:rounded-l-full"
+										className="h-full transition-opacity"
 										style={{
 											flexGrow: page.byModel[model],
 											backgroundColor: colors.get(model),

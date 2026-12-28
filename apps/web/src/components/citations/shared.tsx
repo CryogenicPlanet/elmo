@@ -10,7 +10,7 @@ import { m } from "@/paraglide/messages";
 export const getCategoryLabel = (category: string) => CATEGORY_CONFIG[category as CitationCategory]?.label ?? category;
 
 export const getCategoryColorClass = (category: string) =>
-	CATEGORY_CONFIG[category as CitationCategory]?.badgeClass ?? "bg-gray-500/90 text-white";
+	CATEGORY_CONFIG[category as CitationCategory]?.badgeClass ?? "bg-muted text-muted-foreground";
 
 export const formatUrlForDisplay = (url: string) => {
 	let displayUrl = url.replace(/^https?:\/\//, "");
@@ -53,7 +53,7 @@ export const PAGE_TYPE_META: Record<string, { label: string; color: string }> = 
 );
 
 export const attributionDotClass = (a: "brand" | "competitor" | "other") =>
-	a === "brand" ? "bg-emerald-500" : a === "competitor" ? "bg-red-500" : "bg-gray-400";
+	a === "brand" ? "bg-success" : a === "competitor" ? "bg-danger" : "bg-muted-foreground/50";
 
 export function UnderlineTabs<T extends string>({
 	tabs,

@@ -28,7 +28,7 @@ export function TrendAreaChart({
 		a === "other" ? 1 : b === "other" ? -1 : (totals.get(b) ?? 0) - (totals.get(a) ?? 0),
 	);
 	const config: ChartConfig = Object.fromEntries(
-		ordered.map((k) => [k, { label: meta[k]?.label ?? k, color: meta[k]?.color ?? "#9ca3af" }]),
+		ordered.map((k) => [k, { label: meta[k]?.label ?? k, color: meta[k]?.color ?? "var(--series-muted)" }]),
 	);
 	return (
 		<Card>
@@ -74,14 +74,14 @@ export function TrendAreaChart({
 									.map((k) => ({ k, value: (dp?.[k] as number | undefined) ?? 0 }))
 									.filter((r) => r.value > 0);
 								return (
-									<div className="border-border/50 bg-background grid min-w-[10rem] items-start gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs shadow-xl">
+									<div className="border-border/50 bg-popover grid min-w-[10rem] items-start gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs shadow-xl">
 										<div className="font-medium">{formattedDate}</div>
 										<div className="grid gap-1">
 											{rows.map((r) => (
 												<div key={r.k} className="flex items-center gap-2">
 													<span
 														className="shrink-0 rounded-[2px] h-2.5 w-2.5"
-														style={{ backgroundColor: meta[r.k]?.color ?? "#9ca3af" }}
+														style={{ backgroundColor: meta[r.k]?.color ?? "var(--series-muted)" }}
 													/>
 													<span className="text-muted-foreground">{meta[r.k]?.label ?? r.k}</span>
 													<span className="ml-auto font-mono tabular-nums">{r.value}%</span>

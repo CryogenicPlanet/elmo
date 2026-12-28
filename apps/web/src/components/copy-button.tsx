@@ -30,7 +30,7 @@ export function CopyButton({ value, label, className }: { value: string; label?:
 
 export function CopyField({ value, label, className }: { value: string; label: string; className?: string }) {
 	return (
-		<InputGroup className={cn("bg-background", className)}>
+		<InputGroup className={cn("bg-card", className)}>
 			<InputGroupInput
 				readOnly
 				value={value}

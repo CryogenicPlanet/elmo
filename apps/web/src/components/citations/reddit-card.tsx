@@ -50,17 +50,17 @@ export function RedditCard({ subreddits }: { subreddits: Subreddit[] }) {
 											{sub.name}
 										</span>
 										{sub.allNew && (
-											<Badge className="text-[10px] px-1.5 py-0 h-[18px] border-0 shadow-none bg-green-100 text-green-700">
+											<Badge className="text-[10px] px-1.5 py-0 h-[18px] border-0 shadow-none bg-success/10 text-success">
 												{m.new_badge()}
 											</Badge>
 										)}
 										{!sub.allNew && sub.newPages > 0 && (
-											<span className="text-[10px] text-green-600 whitespace-nowrap">
+											<span className="text-[10px] text-success whitespace-nowrap">
 												{m.new_pages_count({ newPages: sub.newPages })}
 											</span>
 										)}
 										{sub.hasDropped && (
-											<span className="text-[10px] text-red-500 whitespace-nowrap">{m.some_dropped()}</span>
+											<span className="text-[10px] text-danger whitespace-nowrap">{m.some_dropped()}</span>
 										)}
 									</button>
 									<div className="flex items-center gap-2 shrink-0 ml-3">
@@ -89,7 +89,7 @@ export function RedditCard({ subreddits }: { subreddits: Subreddit[] }) {
 												<span className="text-muted-foreground group-hover:text-foreground group-hover:underline truncate min-w-0 flex items-center gap-1.5">
 													{u.title || formatUrlForDisplay(u.url)}
 													{u.isNew && (
-														<Badge className="text-[9px] px-1 py-0 h-[14px] border-0 shadow-none bg-green-100 text-green-700 shrink-0">
+														<Badge className="text-[9px] px-1 py-0 h-[14px] border-0 shadow-none bg-success/10 text-success shrink-0">
 															{m.new_badge()}
 														</Badge>
 													)}

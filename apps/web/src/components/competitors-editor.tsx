@@ -66,116 +66,122 @@ export function CompetitorsEditor({ competitors, onChange, disabled }: Competito
 
 	return (
 		<div className="space-y-4">
-			{competitors.map((competitor, index) => (
-				<div key={competitor._key} className="border rounded-lg overflow-hidden">
-					<div className="flex items-center gap-3 p-3">
-						<SiteIcon domain={competitor.domains.find(Boolean)} size="lg" />
-						<div className="flex-1 min-w-0">
-							{competitor.name ? (
-								<span className="text-sm font-medium">{competitor.name}</span>
-							) : (
-								<span className="text-sm text-muted-foreground italic">{m.unnamed_competitor()}</span>
-							)}
-							{competitor.domains.some(Boolean) && (
-								<span className="text-xs text-muted-foreground ml-2">{competitor.domains.filter(Boolean)[0]}</span>
-							)}
-						</div>
-						<Button
-							type="button"
-							variant="ghost"
-							size="sm"
-							onClick={() => update(competitor._key, { expanded: !competitor.expanded })}
-							className="p-1.5 h-auto cursor-pointer shrink-0"
-							disabled={disabled}
-						>
-							<Pencil className="h-3.5 w-3.5 text-muted-foreground" />
-						</Button>
-						<Button
-							type="button"
-							variant="ghost"
-							size="sm"
-							onClick={() => remove(index)}
-							className="p-1.5 h-auto cursor-pointer shrink-0 text-muted-foreground hover:text-destructive"
-							disabled={disabled}
-						>
-							<Trash2 className="h-3.5 w-3.5" />
-						</Button>
-					</div>
-
-					{competitor.expanded && (
-						<div className="px-3 pb-3 pt-0 space-y-3 border-t bg-muted/30">
-							<div className="space-y-1.5 pt-3">
-								<Label className="text-xs font-medium flex items-center gap-1.5">
-									{m.name()}
-									<Tooltip>
-										<TooltipTrigger
-											render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />}
-										/>
-										<TooltipContent className="max-w-xs text-xs font-normal">
-											<RichMessage
-												message={m.the_primary_name_used}
-												tags={{ future: (children) => <strong>{children}</strong> }}
-											/>
-										</TooltipContent>
-									</Tooltip>
-								</Label>
-								<Input
-									type="text"
-									value={competitor.name}
-									onChange={(e) => update(competitor._key, { name: e.target.value })}
-									placeholder={m.competitor_name()}
-									className="bg-background"
+			{competitors.length > 0 && (
+				<div className="divide-y border bg-card">
+					{competitors.map((competitor, index) => (
+						<div key={competitor._key}>
+							<div className="flex items-center gap-3 px-3 py-2">
+								<SiteIcon domain={competitor.domains.find(Boolean)} size="md" />
+								<div className="flex-1 min-w-0">
+									{competitor.name ? (
+										<span className="text-sm font-medium">{competitor.name}</span>
+									) : (
+										<span className="text-sm text-muted-foreground italic">{m.unnamed_competitor()}</span>
+									)}
+									{competitor.domains.some(Boolean) && (
+										<span className="text-xs text-muted-foreground ml-2">{competitor.domains.filter(Boolean)[0]}</span>
+									)}
+								</div>
+								<Button
+									type="button"
+									variant="ghost"
+									size="sm"
+									onClick={() => update(competitor._key, { expanded: !competitor.expanded })}
+									className="p-1.5 h-auto cursor-pointer shrink-0"
 									disabled={disabled}
-								/>
+								>
+									<Pencil className="h-3.5 w-3.5 text-muted-foreground" />
+								</Button>
+								<Button
+									type="button"
+									variant="ghost"
+									size="sm"
+									onClick={() => remove(index)}
+									className="p-1.5 h-auto cursor-pointer shrink-0 text-muted-foreground hover:text-destructive"
+									disabled={disabled}
+								>
+									<Trash2 className="h-3.5 w-3.5" />
+								</Button>
 							</div>
 
-							<div className="space-y-1.5">
-								<Label className="text-xs font-medium flex items-center gap-1.5">
-									{m.domains()}
-									<Tooltip>
-										<TooltipTrigger
-											render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />}
+							{competitor.expanded && (
+								<div className="px-3 pb-3 pt-0 space-y-3 border-t bg-muted/30">
+									<div className="space-y-1.5 pt-3">
+										<Label className="text-xs font-medium flex items-center gap-1.5">
+											{m.name()}
+											<Tooltip>
+												<TooltipTrigger
+													render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />}
+												/>
+												<TooltipContent className="max-w-xs text-xs font-normal">
+													<RichMessage
+														message={m.the_primary_name_used}
+														tags={{ future: (children) => <strong>{children}</strong> }}
+													/>
+												</TooltipContent>
+											</Tooltip>
+										</Label>
+										<Input
+											type="text"
+											value={competitor.name}
+											onChange={(e) => update(competitor._key, { name: e.target.value })}
+											placeholder={m.competitor_name()}
+											className="bg-card"
+											disabled={disabled}
 										/>
-										<TooltipContent className="max-w-xs text-xs font-normal">{m.all_domains_owned_by()}</TooltipContent>
-									</Tooltip>
-								</Label>
-								<TagsInput
-									value={competitor.domains.filter(Boolean)}
-									onValueChange={(values) => update(competitor._key, { domains: values })}
-									placeholder={m.add_domain()}
-									maxItems={10}
-									normalizeValue={(raw) => cleanAndValidateDomain(raw) ?? raw.trim()}
-									pasteSplitter={/[\n,\t]+/}
-									onValidate={validateDomain}
-								/>
-							</div>
+									</div>
 
-							<div className="space-y-1.5">
-								<Label className="text-xs font-medium flex items-center gap-1.5">
-									{m.aliases()}
-									<Tooltip>
-										<TooltipTrigger
-											render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />}
+									<div className="space-y-1.5">
+										<Label className="text-xs font-medium flex items-center gap-1.5">
+											{m.domains()}
+											<Tooltip>
+												<TooltipTrigger
+													render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />}
+												/>
+												<TooltipContent className="max-w-xs text-xs font-normal">
+													{m.all_domains_owned_by()}
+												</TooltipContent>
+											</Tooltip>
+										</Label>
+										<TagsInput
+											value={competitor.domains.filter(Boolean)}
+											onValueChange={(values) => update(competitor._key, { domains: values })}
+											placeholder={m.add_domain()}
+											maxItems={10}
+											normalizeValue={(raw) => cleanAndValidateDomain(raw) ?? raw.trim()}
+											pasteSplitter={/[\n,\t]+/}
+											onValidate={validateDomain}
 										/>
-										<TooltipContent className="max-w-xs text-xs font-normal">
-											<RichMessage
-												message={m.alternative_names_for_this}
-												tags={{ future: (children) => <strong>{children}</strong> }}
-											/>
-										</TooltipContent>
-									</Tooltip>
-								</Label>
-								<TagsInput
-									value={competitor.aliases}
-									onValueChange={(values) => update(competitor._key, { aliases: values })}
-									placeholder={m.add_alias()}
-									maxItems={10}
-								/>
-							</div>
+									</div>
+
+									<div className="space-y-1.5">
+										<Label className="text-xs font-medium flex items-center gap-1.5">
+											{m.aliases()}
+											<Tooltip>
+												<TooltipTrigger
+													render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />}
+												/>
+												<TooltipContent className="max-w-xs text-xs font-normal">
+													<RichMessage
+														message={m.alternative_names_for_this}
+														tags={{ future: (children) => <strong>{children}</strong> }}
+													/>
+												</TooltipContent>
+											</Tooltip>
+										</Label>
+										<TagsInput
+											value={competitor.aliases}
+											onValueChange={(values) => update(competitor._key, { aliases: values })}
+											placeholder={m.add_alias()}
+											maxItems={10}
+										/>
+									</div>
+								</div>
+							)}
 						</div>
-					)}
+					))}
 				</div>
-			))}
+			)}
 
 			{competitors.length < MAX_COMPETITORS && (
 				<Button

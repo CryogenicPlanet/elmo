@@ -26,8 +26,6 @@ import { getModelDisplayName } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
 
-const FANOUT_PURPLE = "#8b5cf6";
-
 export function InfoTip({ children }: { children: React.ReactNode }) {
 	return (
 		<Tooltip>
@@ -216,7 +214,7 @@ export function QueryWordsSection({ terms, wordChanges }: { terms: TermStat[]; w
 				<Separator />
 				<CardContent>
 					{items.length > 0 ? (
-						<ProgressBarChart items={items} defaultColor={FANOUT_PURPLE} />
+						<ProgressBarChart items={items} />
 					) : (
 						<div className="text-muted-foreground py-6 text-center text-sm">
 							{hideStop ? NO_WORDS[tab].withoutStopWords() : NO_WORDS[tab].all()}

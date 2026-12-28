@@ -12,13 +12,12 @@ import { getLocale } from "@/paraglide/runtime";
 type Channel = ChannelMix["channels"][number];
 type Subject = ChannelMix["subjects"][number];
 
-const HEAT_RGB = "37, 99, 235";
 /** Below this many citations a channel's rates are too noisy to shade at full strength. */
 const FULL_SHADE_CITATIONS = 20;
 
 function heatStyle(rate: number, channelCitations: number) {
 	const confidence = Math.min(1, channelCitations / FULL_SHADE_CITATIONS);
-	return { backgroundColor: `rgba(${HEAT_RGB}, ${(0.5 * rate * confidence).toFixed(2)})` };
+	return { backgroundColor: `color-mix(in oklab, var(--brand) ${Math.round(50 * rate * confidence)}%, transparent)` };
 }
 
 const formatShare = (count: number, total: number) => {

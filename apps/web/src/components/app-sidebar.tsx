@@ -1,20 +1,10 @@
-import { Link } from "@tanstack/react-router";
-
-import {
-	Sidebar,
-	SidebarContent,
-	SidebarFooter,
-	SidebarHeader,
-	SidebarMenu,
-	SidebarMenuButton,
-	SidebarMenuItem,
-	useSidebar,
-} from "@workspace/ui/components/sidebar";
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from "@workspace/ui/components/sidebar";
+import { BrandSwitcher } from "@/components/brand-switcher";
+import { CommandPalette } from "@/components/command-palette";
 import { DemoModePill } from "@/components/demo-mode-pill";
 import { Logo } from "@/components/logo";
 import { NavAppInfo } from "@/components/nav-app-info";
 import { type NavGroup, NavMain } from "@/components/nav-main";
-import { NavUser } from "@/components/nav-user";
 import { useDeploymentFeatures } from "@/hooks/use-deployment-features";
 import { useLooseRouteContext, useViewer } from "@/hooks/use-route-context";
 import { adminNavItems } from "@/lib/admin-nav";
@@ -22,10 +12,8 @@ import { brandNavGroups, organizationNavGroups } from "@/lib/shell-nav";
 import type { ShellScope } from "@/lib/shell-scope";
 import { m } from "@/paraglide/messages";
 
-export type AppSidebarProps = ShellScope;
-
-export function AppSidebar({ section, organization, brand }: AppSidebarProps) {
-	const { setOpenMobile } = useSidebar();
+export function AppSidebar(scope: ShellScope) {
+	const { section, organization, brand } = scope;
 	const { isAdmin, hasReportAccess } = useViewer();
 	const features = useDeploymentFeatures();
 	const mode = useLooseRouteContext().clientConfig?.mode;
@@ -44,38 +32,27 @@ export function AppSidebar({ section, organization, brand }: AppSidebarProps) {
 		...(section === "organization" && organization ? organizationNavGroups(organization, features, mode) : []),
 		...(section === "admin" && adminItems.length > 0 ? [{ label: m.admin(), items: adminItems }] : []),
 	];
-	const brandmark = (
-		<>
-			<Logo iconClassName="!size-5" />
-			<div className="ml-auto group-data-[collapsible=icon]:hidden">
-				<DemoModePill />
-			</div>
-		</>
-	);
 
 	return (
-		<Sidebar variant="inset">
-			<SidebarHeader>
-				<SidebarMenu>
-					<SidebarMenuItem>
-						{/* On a gate page the mark still says whose product this is, but it
-						    leads nowhere — /app would redirect right back here. */}
-						{section === "account" ? (
-							<div className="flex items-center gap-2 p-2">{brandmark}</div>
-						) : (
-							<SidebarMenuButton size="lg" render={<Link to="/app" onClick={() => setOpenMobile(false)} />}>
-								{brandmark}
-							</SidebarMenuButton>
-						)}
-					</SidebarMenuItem>
-				</SidebarMenu>
+		<Sidebar>
+			<SidebarHeader className="gap-0 border-b border-sidebar-border p-0">
+				{section === "account" && (
+					<div className="flex h-14 items-center border-b border-sidebar-border px-4">
+						<Logo />
+					</div>
+				)}
+				<BrandSwitcher scope={scope} adminItems={section === "admin" ? [] : adminItems} />
 			</SidebarHeader>
-			<SidebarContent>
-				<NavMain groups={groups} />
+			<SidebarContent className="gap-0">
+				{section !== "account" && <CommandPalette scope={scope} />}
+				<NavMain groups={groups} showBack={section === "organization" || section === "admin"} />
 			</SidebarContent>
-			<SidebarFooter>
-				<NavUser showOrganizations={section !== "account"} adminItems={section === "admin" ? [] : adminItems} />
-				<NavAppInfo />
+			<SidebarFooter className="gap-0 border-t border-sidebar-border p-0">
+				<div className="flex h-12 items-center gap-2 px-4">
+					{section !== "account" && <Logo iconClassName="size-4" textClassName="text-lg" />}
+					<DemoModePill />
+					<NavAppInfo />
+				</div>
 			</SidebarFooter>
 		</Sidebar>
 	);

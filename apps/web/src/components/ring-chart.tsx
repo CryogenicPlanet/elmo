@@ -43,7 +43,7 @@ export function RingChart({ slices, center }: { slices: RingSlice[]; center: str
 								if (!active || !payload?.length) return null;
 								const s = payload[0].payload as RingSlice;
 								return (
-									<div className="flex items-center gap-1.5 rounded-md border bg-background px-2 py-1 text-xs shadow-md">
+									<div className="flex items-center gap-1.5 rounded-md border bg-popover px-2 py-1 text-xs shadow-md">
 										{s.icon}
 										<span>
 											{s.name}: {formatPercent(s.value, total)}
@@ -55,7 +55,7 @@ export function RingChart({ slices, center }: { slices: RingSlice[]; center: str
 					</PieChart>
 				</ChartContainer>
 				<div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-					<span className="text-3xl font-bold tracking-tight tabular-nums">{center}</span>
+					<span className="font-mono text-2xl tracking-tight tabular-nums">{center}</span>
 				</div>
 			</div>
 			<div className="min-w-0 divide-y text-sm sm:flex-1">

@@ -11,7 +11,6 @@ import { Separator } from "@workspace/ui/components/separator";
 import { SidebarTrigger } from "@workspace/ui/components/sidebar";
 import { cn } from "@workspace/ui/lib/utils";
 import { Fragment } from "react";
-import { CommandPalette } from "@/components/command-palette";
 import { DemoSignupCta } from "@/components/demo-signup-cta";
 import { SupportChatButton } from "@/components/support-chat-button";
 import { type Crumb, useBreadcrumbs } from "@/lib/breadcrumbs";
@@ -25,10 +24,7 @@ function CrumbLabel({ crumb }: { crumb: Crumb }) {
 
 	return (
 		<>
-			<span className="mb-0.5 block text-[10px] font-medium uppercase leading-none tracking-wider text-muted-foreground/70">
-				{crumb.kind}
-			</span>
-			{crumb.label}
+			<span className="sr-only">{crumb.kind}</span> {crumb.label}
 		</>
 	);
 }
@@ -37,10 +33,13 @@ export function SiteHeader() {
 	const crumbs = useBreadcrumbs();
 
 	return (
-		<header className="bg-background sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-			<div className="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
+		<header className="sticky top-0 z-20 flex h-14 shrink-0 items-center border-b bg-background">
+			<div className="flex w-full items-center gap-1 px-4 md:px-6">
 				<SidebarTrigger className="-ml-1 cursor-pointer" />
-				<Separator orientation="vertical" className="mx-2 data-[orientation=vertical]:h-4" />
+				<Separator
+					orientation="vertical"
+					className="mx-2 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-center"
+				/>
 				<Breadcrumb className="-ml-2">
 					<BreadcrumbList className="gap-0.5 sm:gap-1">
 						{crumbs.map((crumb, index) => {
@@ -68,7 +67,6 @@ export function SiteHeader() {
 					</BreadcrumbList>
 				</Breadcrumb>
 				<div className="ml-auto flex items-center gap-2">
-					<CommandPalette />
 					<DemoSignupCta />
 					<SupportChatButton />
 				</div>

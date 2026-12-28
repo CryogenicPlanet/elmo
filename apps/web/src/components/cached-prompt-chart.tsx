@@ -45,7 +45,7 @@ function PromptTitle({ name, highlight }: { name: string; highlight: string }) {
 		<CardTitle className="text-sm">
 			{segments.map((segment) =>
 				segment.isMatch ? (
-					<mark key={segment.key} className="bg-yellow-200 rounded-sm">
+					<mark key={segment.key} className="bg-highlight rounded-sm">
 						{segment.part}
 					</mark>
 				) : (
@@ -111,7 +111,7 @@ export function PromptChartSkeleton() {
 		<Card className="py-3 gap-3">
 			<CardHeader className="flex justify-between items-center px-3">
 				<Skeleton className="h-4 w-48" />
-				<Skeleton className="h-5 w-24 rounded-full" />
+				<Skeleton className="h-5 w-24" />
 			</CardHeader>
 			<Separator className="py-0 my-0" />
 			<CardContent className="pl-0 pr-6">

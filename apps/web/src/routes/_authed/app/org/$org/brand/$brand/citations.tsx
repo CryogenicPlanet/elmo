@@ -110,7 +110,7 @@ function CitationsPage() {
 				errorState={
 					<Card>
 						<CardContent className="pt-6">
-							<div className="text-red-600 text-sm bg-red-50 p-3 rounded-md">{m.failed_to_load_citation()}</div>
+							<div className="text-danger text-sm bg-danger/10 p-3 rounded-md">{m.failed_to_load_citation()}</div>
 						</CardContent>
 					</Card>
 				}

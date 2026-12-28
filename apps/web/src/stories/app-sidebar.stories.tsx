@@ -56,6 +56,7 @@ const localConfig: ClientConfig = {
 const demoConfig: ClientConfig = {
 	mode: "demo",
 	features: {
+		accounts: true,
 		readOnly: true,
 		showOptimizeButton: false,
 		canCreateBrands: false,
@@ -67,6 +68,7 @@ const demoConfig: ClientConfig = {
 const whitelabelConfig: ClientConfig = {
 	mode: "whitelabel",
 	features: {
+		accounts: true,
 		readOnly: false,
 		showOptimizeButton: true,
 		canCreateBrands: false,
@@ -94,6 +96,7 @@ const whitelabelAdminConfig: ClientConfig = {
 const cloudConfig: ClientConfig = {
 	mode: "cloud",
 	features: {
+		accounts: true,
 		readOnly: false,
 		showOptimizeButton: false,
 		canCreateBrands: true,
@@ -170,7 +173,7 @@ export default {
 	title: "App Sidebar",
 } satisfies Meta;
 
-/** Local (self-hosted) — all nav visible, admin access, self-registered user */
+/** Local (self-hosted) — all nav visible, admin access, no accounts */
 export const Local: StoryObj = {
 	render: () => {
 		const brand = configureMocks(
@@ -190,17 +193,18 @@ export const Local: StoryObj = {
 		const canvas = within(canvasElement);
 		await expect(canvas.queryByText("Workflows")).toBeNull();
 
-		await userEvent.click(await canvas.findByRole("button", { name: "Account and organizations" }));
+		await userEvent.click(await canvas.findByRole("button", { name: "Switch Brand" }));
 		await expect(await screen.findByText("Workflows")).toBeInTheDocument();
 		await expect(await screen.findByText("Tools")).toBeInTheDocument();
-		await expect(screen.getByRole("menuitem", { name: "Change Password" })).toBeInTheDocument();
+		await expect(screen.queryByRole("menuitem", { name: "Change Password" })).toBeNull();
+		await expect(screen.queryByRole("menuitem", { name: "Log Out" })).toBeNull();
 	},
 };
 
 /** Organization settings — the keys page and the docs beside it */
 export const OrganizationSettings: StoryObj = {
 	render: () => {
-		configureMocks(localConfig, onboardedBrand, authedUser("Local Admin", "admin@localhost", "local-admin"), {
+		configureMocks(cloudConfig, onboardedBrand, authedUser("Local Admin", "admin@localhost", "local-admin"), {
 			isAdmin: true,
 			hasReportAccess: true,
 		});
@@ -249,7 +253,7 @@ export const Whitelabel = () => {
 	);
 };
 
-/** Whitelabel (Admin) — Brands, Reports, Workflows and Tools under the account menu */
+/** Whitelabel (Admin) — Brands, Reports, Workflows and Tools under the switcher */
 export const WhitelabelAdmin = () => {
 	const brand = configureMocks(
 		whitelabelAdminConfig,
@@ -259,7 +263,7 @@ export const WhitelabelAdmin = () => {
 	);
 
 	return (
-		<SidebarFrame label="Whitelabel Admin — Admin links live in the account menu">
+		<SidebarFrame label="Whitelabel Admin — Admin links live in the switcher">
 			<AppSidebar section="brand" brand={brand} organization={organization} />
 		</SidebarFrame>
 	);
@@ -290,7 +294,7 @@ export const WhitelabelReportOnly: StoryObj = {
 	},
 };
 
-/** Admin route — the rail switches over to admin nav, and the account menu drops it */
+/** Admin route — the rail switches over to admin nav, and the switcher drops it */
 export const AdminRoute: StoryObj = {
 	render: () => {
 		configureMocks(whitelabelAdminConfig, onboardedBrand, authedUser("Jane Admin", "jane@agency.com", "jane"), {
@@ -342,7 +346,7 @@ export const Cloud: StoryObj = {
 	},
 };
 
-/** The account menu's retry recovers the organization list after a failed load */
+/** The switcher's retry recovers the organization list after a failed load */
 export const OrganizationsRetry: StoryObj = {
 	render: () => {
 		configureMocks(cloudConfig, onboardedBrand, authedUser("Rita Retry", "rita@acme.com", "rita"), undefined, [
@@ -362,7 +366,8 @@ export const OrganizationsRetry: StoryObj = {
 
 		await userEvent.click(await screen.findByText("Couldn't load your organizations — retry"));
 
-		await expect(await screen.findByText(organization.name)).toBeInTheDocument();
+		const menu = within(await screen.findByRole("menu"));
+		await expect(await menu.findByText(organization.name)).toBeInTheDocument();
 	},
 };
 
@@ -410,7 +415,7 @@ export const ChoosePlanGate: StoryObj = {
 	},
 };
 
-/** Many organizations — the account menu collapses to a single switcher link */
+/** Many organizations — the switcher collapses to a single link */
 export const ManyOrganizations: StoryObj = {
 	render: () => {
 		const brand = configureMocks(
@@ -428,7 +433,7 @@ export const ManyOrganizations: StoryObj = {
 		);
 
 		return (
-			<SidebarFrame label="Many organizations — account menu links to the switcher">
+			<SidebarFrame label="Many organizations — the menu links to all of them">
 				<AppSidebar section="brand" brand={brand} organization={organization} />
 			</SidebarFrame>
 		);

@@ -17,9 +17,9 @@ function StatCard({
 	className?: string;
 }) {
 	return (
-		<Card className={cn("flex flex-col", className)}>
+		<Card className={cn("gap-1.5 py-4", className)}>
 			<CardHeader className="gap-0">
-				<CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-1.5">
+				<CardTitle className="text-sm font-normal text-muted-foreground flex items-center gap-1.5">
 					{title}
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 cursor-help" />} />
@@ -27,8 +27,8 @@ function StatCard({
 					</Tooltip>
 				</CardTitle>
 			</CardHeader>
-			<CardContent className="flex-1 flex items-center">
-				<div className="text-2xl sm:text-3xl lg:text-4xl font-bold">{value}</div>
+			<CardContent>
+				<div className="font-mono text-2xl tracking-tight tabular-nums">{value}</div>
 			</CardContent>
 		</Card>
 	);

@@ -8,7 +8,7 @@ export function DemoModeAlert({ children }: { children: ReactNode }) {
 	if (!readOnly) return null;
 
 	return (
-		<Alert className="border-amber-500/30 bg-amber-500/10 text-amber-900">
+		<Alert className="border-warning/30 bg-warning/10 text-warning">
 			<IconAlertTriangle />
 			<AlertTitle>{children}</AlertTitle>
 		</Alert>

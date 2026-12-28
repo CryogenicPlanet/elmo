@@ -1,4 +1,4 @@
-export const HIGHLIGHT_CLASS = "rounded-sm bg-yellow-200 px-0.5 text-inherit";
+export const HIGHLIGHT_CLASS = "rounded-sm bg-highlight px-0.5 text-inherit";
 
 export interface HighlightPart {
 	text: string;

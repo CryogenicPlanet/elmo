@@ -13,17 +13,11 @@ type Status = FanoutSupport["status"];
 
 const RANK: Record<Status, number> = { supported: 0, discontinued: 1, unknown: 2, never: 3 };
 
-const PILL: Record<Status, { pill: string; status: string }> = {
-	supported: {
-		pill: "bg-emerald-500/15 text-emerald-900",
-		status: "text-emerald-700",
-	},
-	discontinued: {
-		pill: "bg-amber-500/15 text-amber-900",
-		status: "text-amber-700",
-	},
-	unknown: { pill: "bg-muted", status: "text-muted-foreground" },
-	never: { pill: "bg-muted", status: "text-muted-foreground" },
+const STATUS_CLASS: Record<Status, string> = {
+	supported: "text-success",
+	discontinued: "text-warning",
+	unknown: "text-muted-foreground",
+	never: "text-muted-foreground",
 };
 
 const formatDay = (day: string, year = true) =>
@@ -81,22 +75,15 @@ export function FanoutEngineStatusCard({ targets, model }: { targets: TrackedTar
 					<InfoTip>{m.not_every_engine_reveals()}</InfoTip>
 				</CardTitle>
 			</CardHeader>
-			<CardContent className="flex flex-wrap gap-2 text-sm max-sm:px-4">
+			<CardContent className="flex flex-wrap gap-x-6 gap-y-2 text-sm max-sm:px-4">
 				{engines.map(({ model, support }) => {
 					const meta = getModelMeta(model);
-					const style = PILL[support.status];
 					return (
 						<Tooltip key={model}>
-							<TooltipTrigger
-								render={
-									<span
-										className={cn("inline-flex cursor-help items-center gap-1.5 rounded-full px-3 py-1", style.pill)}
-									/>
-								}
-							>
+							<TooltipTrigger render={<span className="inline-flex cursor-help items-center gap-1.5" />}>
 								<ModelIcon iconId={meta.iconId} className="size-3.5" />
 								<span className="font-medium">{meta.label}</span>
-								<span className={style.status}>{label(support)}</span>
+								<span className={STATUS_CLASS[support.status]}>{label(support)}</span>
 							</TooltipTrigger>
 							<TooltipContent className="max-w-xs text-sm font-normal">{detail(meta.label, support)}</TooltipContent>
 						</Tooltip>

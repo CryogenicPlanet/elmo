@@ -14,17 +14,17 @@ interface PageHeaderProps {
 export function PageHeader({ title, subtitle, infoContent, children }: PageHeaderProps) {
 	return (
 		<div className="space-y-0">
-			<div className="mb-4">
-				<h1 className="text-3xl font-bold flex items-center gap-2">
+			<div className="mb-3">
+				<h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
 					{title}
 					{infoContent && (
 						<Tooltip>
-							<TooltipTrigger render={<IconInfoCircle className="h-5 w-5 text-muted-foreground cursor-help" />} />
+							<TooltipTrigger render={<IconInfoCircle className="size-4 cursor-help text-muted-foreground" />} />
 							<TooltipContent className="max-w-xs text-sm font-normal">{infoContent}</TooltipContent>
 						</Tooltip>
 					)}
 				</h1>
-				<p className="text-muted-foreground mt-1">{subtitle}</p>
+				<p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>
 			</div>
 			{children}
 		</div>
@@ -33,5 +33,5 @@ export function PageHeader({ title, subtitle, infoContent, children }: PageHeade
 
 /** Wrapper for the filter bar + visibility bar sitting under the page title. */
 export function FilterSection({ children }: { children: ReactNode }) {
-	return <div className="pt-2 pb-4">{children}</div>;
+	return <div className="pt-1 pb-4">{children}</div>;
 }

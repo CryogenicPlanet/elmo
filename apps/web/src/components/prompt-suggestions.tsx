@@ -109,7 +109,7 @@ function StatusMessage({ suggestions }: { suggestions: Suggestions }) {
 	}
 	if (error) {
 		return (
-			<span role="alert" className="flex items-start gap-2 text-red-700">
+			<span role="alert" className="flex items-start gap-2 text-danger">
 				<AlertCircle className="mt-0.5 size-4 shrink-0" />
 				<span>
 					<WriteErrorMessage message={error} />
@@ -230,7 +230,7 @@ export function SuggestionsReadyPill({
 				target.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 				setVisible(false);
 			}}
-			className="fixed top-20 left-1/2 z-20 flex -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full border bg-background px-3 py-1.5 text-sm font-medium shadow-lg animate-in fade-in slide-in-from-top-2 hover:bg-accent"
+			className="fixed top-20 left-1/2 z-20 flex -translate-x-1/2 cursor-pointer items-center gap-1.5 border bg-popover px-3 py-1.5 text-sm font-medium shadow-lg animate-in fade-in slide-in-from-top-2 hover:bg-accent"
 		>
 			<ArrowUp className="size-4" />
 			{m.count_suggestions_added({ count: arrived.count })}

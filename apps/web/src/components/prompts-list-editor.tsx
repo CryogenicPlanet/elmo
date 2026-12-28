@@ -600,7 +600,7 @@ function PromptRow({
 		<div
 			className={cn(
 				"-ml-3 border-l-2 pl-3 transition-colors",
-				changedKeys?.has(prompt._key) ? "border-amber-500" : "border-transparent",
+				changedKeys?.has(prompt._key) ? "border-warning" : "border-transparent",
 				!prompt.enabled && "opacity-60",
 			)}
 		>
@@ -648,7 +648,9 @@ function PromptRow({
 				)}
 			</div>
 
-			<div className={`hidden md:grid ${gridCols} gap-2 items-start`}>
+			<div
+				className={`hidden md:grid ${gridCols} gap-2 items-start [&_[data-slot=input]]:not-focus-visible:not-hover:border-transparent [&_[data-slot=input]]:shadow-none [&_[data-slot=select-trigger]]:not-focus-visible:not-hover:border-transparent`}
+			>
 				<div className="flex justify-center pt-2">
 					<Checkbox checked={selected} onCheckedChange={onToggleSelect} aria-label={m.select_prompt()} />
 				</div>

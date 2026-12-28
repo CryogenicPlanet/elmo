@@ -66,8 +66,8 @@ function BrandSettingsPage() {
 		return (
 			<div className="space-y-6">
 				<div>
-					<h1 className="text-3xl font-bold">{m.brand()}</h1>
-					<p className="text-muted-foreground">{m.loading()}</p>
+					<h1 className="text-xl font-semibold tracking-tight">{m.brand()}</h1>
+					<p className="text-muted-foreground text-sm">{m.loading()}</p>
 				</div>
 			</div>
 		);
@@ -77,7 +77,7 @@ function BrandSettingsPage() {
 		return (
 			<div className="space-y-6">
 				<div>
-					<h1 className="text-3xl font-bold">{m.brand()}</h1>
+					<h1 className="text-xl font-semibold tracking-tight">{m.brand()}</h1>
 					<p className="text-destructive">{m.brand_not_found()}</p>
 				</div>
 			</div>
@@ -135,8 +135,8 @@ function BrandSettingsPage() {
 	return (
 		<div className="space-y-6 max-w-2xl">
 			<div>
-				<h1 className="text-3xl font-bold">{m.brand()}</h1>
-				<p className="text-muted-foreground">{m.manage_brand_name_and_website()}</p>
+				<h1 className="text-xl font-semibold tracking-tight">{m.brand()}</h1>
+				<p className="text-muted-foreground text-sm">{m.manage_brand_name_and_website()}</p>
 			</div>
 
 			<form action={handleSubmit} className="space-y-6">
@@ -249,7 +249,7 @@ function BrandSettingsPage() {
 						<WriteErrorMessage message={error} />
 					</div>
 				)}
-				{success && <div className="text-sm text-green-600 bg-green-50 p-3 rounded-md">{success}</div>}
+				{success && <div className="text-sm text-success bg-success/10 p-3 rounded-md">{success}</div>}
 
 				<div className="flex gap-2">
 					<Button type="submit" disabled={isSubmitting} className="cursor-pointer">

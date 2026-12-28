@@ -179,7 +179,7 @@ export function LineChart({
 			className="min-h-0 w-full flex-1 text-muted-foreground"
 			style={BARE_TOOLTIP}
 			renderTooltipBody={({ points }) => (
-				<div className="border-border/50 bg-background text-foreground grid min-w-[8rem] items-start gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs shadow-xl">
+				<div className="border-border/50 bg-popover text-foreground grid min-w-[8rem] items-start gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs shadow-xl">
 					<div className="font-medium">{formatShortDate(String(points[0]?.xValue))}</div>
 					<div className="grid gap-1.5">
 						{series.map((line) => {

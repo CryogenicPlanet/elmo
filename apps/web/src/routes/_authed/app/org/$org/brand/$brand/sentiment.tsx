@@ -5,6 +5,7 @@ import { ModelIcon } from "@workspace/ui/brand/model-icon";
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@workspace/ui/components/table";
+import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { cn } from "@workspace/ui/lib/utils";
 import { useMemo, useState } from "react";
@@ -23,7 +24,7 @@ import { useListFilters } from "@/hooks/use-list-filters";
 import { usePromptsSummary } from "@/hooks/use-prompts-summary";
 import { useBrandParams } from "@/hooks/use-route-params";
 import { useCompetitiveLandscape } from "@/hooks/use-share-of-voice";
-import { useCompanyColors } from "@/lib/company-colors";
+import { OTHERS_COLOR, useCompanyColors } from "@/lib/company-colors";
 import { brandOf, chartedCompanies, type Landscape } from "@/lib/landscape";
 import { METRIC_META } from "@/lib/overview-metrics";
 import { pageHead } from "@/lib/route-head";
@@ -87,7 +88,7 @@ function SentimentOverview({ landscape, colors }: { landscape: Landscape; colors
 						companies={chartedCompanies(landscape, "sentiment").map((c) => ({
 							name: c.name,
 							isBrand: c.isBrand,
-							color: colors.get(c.name) ?? "#94a3b8",
+							color: colors.get(c.name) ?? OTHERS_COLOR,
 							values: c.series.sentiment,
 						}))}
 						format={METRIC_META.sentiment.format}
@@ -112,26 +113,18 @@ function Quotes({ quotesBySide }: { quotesBySide: Record<QuoteSide, SentimentQuo
 	const quotes = quotesBySide[side];
 	return (
 		<Card>
-			<CardHeader className={`${ROW_HEADER} flex-wrap justify-between gap-4`}>
+			<CardHeader className={ROW_HEADER}>
 				<TitleWithInfo title={m.what_ai_says_about()}>{m.the_passages_from_this()}</TitleWithInfo>
-				<div role="tablist" aria-label={m.sentiment()} className="inline-flex rounded-lg bg-muted p-0.5 text-sm">
-					{(Object.keys(QUOTE_SIDES) as QuoteSide[]).map((value) => (
-						<button
-							key={value}
-							type="button"
-							role="tab"
-							aria-selected={side === value}
-							onClick={() => setSide(value)}
-							className={cn(
-								"rounded-md px-3 py-1 capitalize transition-colors",
-								side === value ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground",
-							)}
-						>
-							{value}
-						</button>
-					))}
-				</div>
 			</CardHeader>
+			<Tabs value={side} onValueChange={(next) => setSide(next as QuoteSide)}>
+				<TabsList aria-label={m.sentiment()} className="px-5">
+					{(Object.keys(QUOTE_SIDES) as QuoteSide[]).map((value) => (
+						<TabsTrigger key={value} value={value} className="capitalize">
+							{value}
+						</TabsTrigger>
+					))}
+				</TabsList>
+			</Tabs>
 			<CardContent>
 				{quotes.length === 0 ? (
 					<p className="py-8 text-center text-sm text-muted-foreground">{QUOTE_SIDES[side]()}</p>
@@ -151,10 +144,7 @@ function QuoteRow({ quote }: { quote: SentimentQuote }) {
 	const { label, iconId } = getModelMeta(quote.model);
 	return (
 		<figure className="flex gap-3 py-3 first:pt-0 last:pb-0">
-			<span
-				className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border bg-muted/40"
-				title={label}
-			>
+			<span className="mt-0.5 flex size-7 shrink-0 items-center justify-center border bg-muted/40" title={label}>
 				<ModelIcon iconId={iconId} className="size-3.5" />
 			</span>
 			<div className="min-w-0 space-y-1">
@@ -381,7 +371,7 @@ function SentimentPage() {
 								<TitleWithInfo title={m.sentiment_by_model()}>{m.each_companys_sentiment_score()}</TitleWithInfo>
 							</CardHeader>
 							{/* A long field of competitors scrolls in place rather than stretching the page. */}
-							<CardContent className="max-h-[560px] overflow-auto">
+							<CardContent className="overflow-x-auto">
 								<ModelGrid landscape={landscape} metric="sentiment" />
 							</CardContent>
 						</Card>

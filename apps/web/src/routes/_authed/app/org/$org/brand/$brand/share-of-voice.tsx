@@ -21,7 +21,7 @@ import { useListFilters } from "@/hooks/use-list-filters";
 import { usePromptsSummary } from "@/hooks/use-prompts-summary";
 import { useCompetitiveLandscape, useShareOfVoice } from "@/hooks/use-share-of-voice";
 import { useSiteIcons } from "@/hooks/use-site-icons";
-import { useCompanyColors } from "@/lib/company-colors";
+import { OTHERS_COLOR, useCompanyColors } from "@/lib/company-colors";
 import { chartedCompanies, type Landscape } from "@/lib/landscape";
 import { METRIC_META } from "@/lib/overview-metrics";
 import { pageHead } from "@/lib/route-head";
@@ -78,7 +78,7 @@ function ShareOfVoiceOverview({
 							companies={chartedCompanies(landscape, "share").map((c) => ({
 								name: c.name,
 								isBrand: c.isBrand,
-								color: colors.get(c.name) ?? "#94a3b8",
+								color: colors.get(c.name) ?? OTHERS_COLOR,
 								values: c.series.share,
 							}))}
 							format={METRIC_META.share.format}
@@ -201,12 +201,12 @@ function ShareOfVoicePage() {
 										</TableCell>
 										<TableCell>
 											<div className="flex items-center gap-2">
-												<div className="bg-muted h-2 w-full overflow-hidden rounded-full max-[380px]:hidden">
+												<div className="bg-muted h-1.5 w-full max-[380px]:hidden">
 													<div
-														className="h-full rounded-full"
+														className="h-full"
 														style={{
 															width: `${maxMentions > 0 ? (e.mentions / maxMentions) * 100 : 0}%`,
-															backgroundColor: colors.get(e.name) ?? "#cbd5e1",
+															backgroundColor: colors.get(e.name) ?? OTHERS_COLOR,
 														}}
 													/>
 												</div>

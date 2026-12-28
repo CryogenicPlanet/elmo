@@ -75,8 +75,8 @@ function CompetitorsSettingsPage() {
 	if (isLoading || competitorsLoading) {
 		return (
 			<div className="space-y-6">
-				<h1 className="text-3xl font-bold">{m.competitors()}</h1>
-				<p className="text-muted-foreground">{m.loading()}</p>
+				<h1 className="text-xl font-semibold tracking-tight">{m.competitors()}</h1>
+				<p className="text-muted-foreground text-sm">{m.loading()}</p>
 			</div>
 		);
 	}
@@ -84,7 +84,7 @@ function CompetitorsSettingsPage() {
 	if (!brand) {
 		return (
 			<div className="space-y-6">
-				<h1 className="text-3xl font-bold">{m.competitors()}</h1>
+				<h1 className="text-xl font-semibold tracking-tight">{m.competitors()}</h1>
 				<p className="text-destructive">{m.brand_not_found()}</p>
 			</div>
 		);
@@ -109,14 +109,14 @@ function CompetitorsSettingsPage() {
 	return (
 		<div className="max-w-2xl space-y-6">
 			<div>
-				<h1 className="text-3xl font-bold">{m.competitors()}</h1>
-				<p className="text-muted-foreground">{m.manage_your_competitive_landscape()}</p>
+				<h1 className="text-xl font-semibold tracking-tight">{m.competitors()}</h1>
+				<p className="text-muted-foreground text-sm">{m.manage_your_competitive_landscape()}</p>
 			</div>
 
-			<Alert variant="default" className="border-yellow-200 bg-yellow-50 text-yellow-800">
-				<AlertTriangle className="h-4 w-4 text-yellow-600" />
+			<Alert variant="default" className="border-warning/30 bg-warning/10 text-warning">
+				<AlertTriangle className="h-4 w-4 text-warning" />
 				<AlertTitle>{m.warning()}</AlertTitle>
-				<AlertDescription className="text-yellow-700">{m.competitor_updates_take_a_few_minutes()}</AlertDescription>
+				<AlertDescription className="text-warning">{m.competitor_updates_take_a_few_minutes()}</AlertDescription>
 			</Alert>
 
 			<CompetitorsEditor competitors={competitors} onChange={setCompetitors} disabled={isSaving} />

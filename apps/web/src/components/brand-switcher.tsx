@@ -8,12 +8,12 @@ import {
 	IconRefresh,
 	IconSelector,
 	IconSettings,
+	IconShield,
 	IconStatusChange,
 	IconUser,
 } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import { authClient } from "@workspace/lib/auth/client";
-import { Avatar, AvatarFallback, AvatarImage } from "@workspace/ui/components/avatar";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -24,8 +24,10 @@ import {
 	DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@workspace/ui/components/sidebar";
+import type { ReactNode } from "react";
 import type { NavItem } from "@/components/nav-main";
 import { OrganizationRowIcon } from "@/components/organization-row-icon";
+import { SiteIcon } from "@/components/site-icon";
 import { useAuth } from "@/hooks/use-auth";
 import { useBrandId } from "@/hooks/use-brand-id";
 import { useBranding, useDeploymentFeatures, useDeploymentMode } from "@/hooks/use-deployment-features";
@@ -34,31 +36,54 @@ import { resetCrispSession } from "@/lib/crisp";
 import { organizationTree } from "@/lib/organizations/tree";
 import type { OrganizationSummary } from "@/lib/organizations/types";
 import { resetPostHog } from "@/lib/posthog";
+import type { ShellScope } from "@/lib/shell-scope";
 import { m } from "@/paraglide/messages";
 
 const INLINE_ORGANIZATION_LIMIT = 3;
 
-export function NavUser({
-	showOrganizations = true,
-	adminItems = [],
-}: {
-	showOrganizations?: boolean;
-	adminItems?: NavItem[];
-} = {}) {
+function TriggerMark({ children }: { children: ReactNode }) {
+	return (
+		<span className="flex size-7 shrink-0 items-center justify-center border bg-card text-muted-foreground [&_svg]:size-4">
+			{children}
+		</span>
+	);
+}
+
+/** What the sidebar is showing, which is what the switcher changes. */
+function CurrentSubject({ section, organization, brand }: ShellScope) {
 	const { user } = useAuth();
-	const { isMobile, setOpenMobile } = useSidebar();
+	const subject = {
+		brand: { icon: <SiteIcon domain={brand?.website} />, title: brand?.name, detail: organization?.name },
+		organization: { icon: <IconBriefcase />, title: organization?.name, detail: m.organization() },
+		admin: { icon: <IconShield />, title: m.admin(), detail: null },
+		account: { icon: <IconUser />, title: user?.name, detail: null },
+	}[section];
+
+	return (
+		<>
+			<TriggerMark>{subject.icon}</TriggerMark>
+			<span className="grid flex-1 leading-tight">
+				<span className="truncate font-medium">{subject.title}</span>
+				{subject.detail && <span className="truncate text-xs text-muted-foreground">{subject.detail}</span>}
+			</span>
+			<IconSelector className="ml-auto text-muted-foreground" />
+		</>
+	);
+}
+
+/** Where to go next: every brand and organization, the admin pages, and, where there are accounts, the visitor's own. */
+export function BrandSwitcher({ scope, adminItems }: { scope: ShellScope; adminItems: NavItem[] }) {
+	const { user } = useAuth();
+	const { setOpenMobile } = useSidebar();
 	const branding = useBranding();
 	const features = useDeploymentFeatures();
-
-	// NavUser only renders inside _authed routes, which redirect to /auth/login
-	// when there's no session — so `user` is always present at this point.
-	if (!user) return null;
-
-	const isNameEmailSame = user.name?.trim().toLowerCase() === user.email?.trim().toLowerCase();
+	const showOrganizations = scope.section !== "account";
+	const account = features?.accounts ? user : null;
 
 	const parentDashboard =
 		branding?.parentUrl && branding?.parentName ? { url: branding.parentUrl, name: branding.parentName } : null;
 	const close = () => setOpenMobile(false);
+	const signedInLabel = showOrganizations ? m.account_and_organizations() : m.account();
 
 	return (
 		<SidebarMenu>
@@ -67,47 +92,22 @@ export function NavUser({
 					<DropdownMenuTrigger
 						render={
 							<SidebarMenuButton
-								size="lg"
-								aria-label={showOrganizations ? m.account_and_organizations() : m.account()}
-								className="data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground cursor-pointer"
+								aria-label={account ? signedInLabel : m.switch_brand()}
+								className="h-14 gap-2.5 px-4 data-popup-open:bg-sidebar-accent"
 							/>
 						}
 					>
-						<Avatar className="h-8 w-8 rounded-lg">
-							<AvatarImage src={user.picture} alt={user.name} />
-							<AvatarFallback className="rounded-lg bg-primary/10 text-primary">
-								<IconUser className="size-4" />
-							</AvatarFallback>
-						</Avatar>
-						<div className="grid flex-1 text-left text-sm leading-tight">
-							<span className="truncate font-medium">{user.name}</span>
-							<span className="truncate text-xs">{isNameEmailSame ? m.your_account() : user.email}</span>
-						</div>
-						<IconSelector className="ml-auto size-4" />
+						<CurrentSubject {...scope} />
 					</DropdownMenuTrigger>
-					<DropdownMenuContent
-						className="w-(--anchor-width) min-w-56 rounded-lg"
-						side={isMobile ? "bottom" : "right"}
-						align="end"
-						sideOffset={4}
-					>
+					<DropdownMenuContent className="w-(--anchor-width) min-w-56" side="bottom" align="start" sideOffset={0}>
 						{/* Base UI wires the label to its group, so it has to sit inside one. */}
-						<DropdownMenuGroup>
-							<DropdownMenuLabel className="p-0 font-normal">
-								<div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-									<Avatar className="h-8 w-8 rounded-lg">
-										<AvatarImage src={user.picture} alt={user.name} />
-										<AvatarFallback className="rounded-lg bg-primary/10 text-primary">
-											<IconUser className="size-4" />
-										</AvatarFallback>
-									</Avatar>
-									<div className="grid flex-1 text-left text-sm leading-tight">
-										<span className="truncate font-medium">{user.name}</span>
-										<span className="truncate text-xs">{isNameEmailSame ? m.your_account() : user.email}</span>
-									</div>
-								</div>
-							</DropdownMenuLabel>
-						</DropdownMenuGroup>
+						{account && (
+							<DropdownMenuGroup>
+								<DropdownMenuLabel className="truncate font-normal text-muted-foreground">
+									{account.email}
+								</DropdownMenuLabel>
+							</DropdownMenuGroup>
+						)}
 
 						{showOrganizations && (
 							<>
@@ -157,7 +157,7 @@ export function NavUser({
 								</DropdownMenuGroup>
 							</>
 						)}
-						<AccountActions onNavigate={close} />
+						{account && <AccountActions onNavigate={close} />}
 					</DropdownMenuContent>
 				</DropdownMenu>
 			</SidebarMenuItem>
@@ -264,7 +264,7 @@ function OrganizationSection({
 
 	return (
 		<DropdownMenuGroup aria-label={organization.name}>
-			<DropdownMenuSeparator />
+			<DropdownMenuSeparator className="first:hidden" />
 			<DropdownMenuItem
 				render={<Link {...heading.link} onClick={onNavigate} />}
 				aria-label={heading.ariaLabel}

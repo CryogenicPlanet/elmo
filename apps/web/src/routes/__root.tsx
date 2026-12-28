@@ -23,6 +23,7 @@ import { initClarity } from "@/lib/clarity";
 import { rootConfigQuery } from "@/lib/config/queries";
 import { initCrisp } from "@/lib/crisp";
 import { initAnalytics } from "@/lib/posthog";
+import { THEME_SCRIPT } from "@/lib/theme";
 import { m } from "@/paraglide/messages";
 import { getLocale, type Locale } from "@/paraglide/runtime";
 import type { PublicClientConfig } from "@/server/config";
@@ -54,7 +55,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 	head: ({ match }) => {
 		const branding = match.context?.clientConfig?.branding;
 		const analytics = match.context?.clientConfig?.analytics;
-		const scripts = [];
+		const scripts: { children?: string; [attribute: string]: unknown }[] = [{ children: THEME_SCRIPT }];
 		if (analytics?.plausibleDomain) {
 			scripts.push({
 				src: "/api/plausible/js/script",
@@ -188,7 +189,7 @@ function RootComponent() {
 	// envValidation is absent while a navigation's root beforeLoad is in flight.
 	if (envValidation && !envValidation.isValid) {
 		return (
-			<html lang={getLocale()}>
+			<html lang={getLocale()} suppressHydrationWarning>
 				<head>
 					<HeadContent />
 				</head>
@@ -201,7 +202,7 @@ function RootComponent() {
 	}
 
 	return (
-		<html lang={getLocale()}>
+		<html lang={getLocale()} suppressHydrationWarning>
 			<head>
 				<HeadContent />
 			</head>

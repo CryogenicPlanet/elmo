@@ -70,7 +70,7 @@ export function ResponseMarkdown({
 	markRange?: MarkRange;
 }) {
 	return (
-		<div className="prose prose-sm max-w-none break-words">
+		<div className="prose prose-sm prose-neutral max-w-none dark:prose-invert break-words prose-pre:border prose-pre:bg-muted/50 prose-pre:text-foreground">
 			<ReactMarkdown
 				remarkPlugins={[remarkGfm]}
 				rehypePlugins={[

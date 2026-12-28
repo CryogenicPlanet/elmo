@@ -54,8 +54,8 @@ function LlmsSettingsPage() {
 	return (
 		<div className="max-w-6xl space-y-8">
 			<div>
-				<h1 className="text-3xl font-bold">{m.llms()}</h1>
-				<p className="text-muted-foreground">{m.your_prompts_are_evaluated()}</p>
+				<h1 className="text-xl font-semibold tracking-tight">{m.llms()}</h1>
+				<p className="text-muted-foreground text-sm">{m.your_prompts_are_evaluated()}</p>
 			</div>
 
 			{picker.retiredTargets.length > 0 && <RetiredTargetsAlert targets={picker.retiredTargets} />}

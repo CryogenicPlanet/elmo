@@ -36,15 +36,12 @@ export function SentimentBar({
 	className?: string;
 }) {
 	const total = sentimentTotal(counts);
-	if (total === 0) return <div className={cn("h-2 w-full rounded-full bg-muted", className)} />;
+	if (total === 0) return <div className={cn("h-1.5 w-full bg-muted", className)} />;
 	return (
 		<div className={cn("flex h-2 w-full gap-[3px]", className)}>
 			{SENTIMENTS.filter((sentiment) => counts[sentiment] > 0).map((sentiment) => {
 				const style = { flexGrow: counts[sentiment] / total, background: SENTIMENT_STYLES[sentiment].color };
-				const segment = cn(
-					"min-w-1 basis-0 rounded-full transition-opacity",
-					selected && selected !== sentiment && "opacity-25",
-				);
+				const segment = cn("min-w-1 basis-0", selected && selected !== sentiment && "opacity-25");
 				const label = `${SENTIMENT_STYLES[sentiment].label}: ${formatPercent(counts[sentiment], total)}`;
 				return onSelect ? (
 					// A mouse shortcut: the legend below is the same control for keyboards and screen readers.

@@ -1,5 +1,4 @@
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@workspace/ui/components/chart";
-import { cn } from "@workspace/ui/lib/utils";
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 import { formatShortDate } from "@/lib/chart-utils";
 
@@ -26,10 +25,8 @@ export function CompanyTrendChart({
 	format: (value: number) => string;
 	/** Flips the axis so an improving line still rises. */
 	lowerIsBetter?: boolean;
-	/** "fill" stretches to the parent's height, which must be bounded. */
-	height?: number | "fill";
+	height?: number;
 }) {
-	const fill = height === "fill";
 	const config: ChartConfig = Object.fromEntries(
 		companies.map((c, i) => [keyOf(i), { label: c.name, color: c.color }]),
 	);
@@ -38,12 +35,8 @@ export function CompanyTrendChart({
 		...Object.fromEntries(companies.map((c, i) => [keyOf(i), c.values[d]])),
 	}));
 	return (
-		<div className={cn(fill && "flex h-full flex-col")}>
-			<ChartContainer
-				config={config}
-				className={cn("aspect-auto w-full", fill && "min-h-0 flex-1")}
-				style={fill ? undefined : { height }}
-			>
+		<div>
+			<ChartContainer config={config} className="aspect-auto w-full" style={{ height }}>
 				<LineChart data={data} margin={{ top: 12, right: 8, bottom: 0, left: 0 }}>
 					<CartesianGrid vertical={false} />
 					<XAxis

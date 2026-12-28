@@ -87,8 +87,8 @@ export function GoogleShoppingCard({
 							competitorCount: googleModule.shopping.competitorCount.toLocaleString(getLocale()),
 						}}
 						tags={{
-							brand: (children) => <span className="font-medium text-emerald-600">{children}</span>,
-							competitor: (children) => <span className="font-medium text-red-600">{children}</span>,
+							brand: (children) => <span className="font-medium text-success">{children}</span>,
+							competitor: (children) => <span className="font-medium text-danger">{children}</span>,
 						}}
 					/>
 				</CardDescription>

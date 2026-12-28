@@ -139,8 +139,8 @@ function ApiKeysSettingsPage() {
 	return (
 		<div className="max-w-6xl space-y-8">
 			<header className="space-y-1">
-				<h1 className="text-3xl font-bold">{m.api_keys()}</h1>
-				<p className="max-w-2xl text-muted-foreground">
+				<h1 className="text-xl font-semibold tracking-tight">{m.api_keys()}</h1>
+				<p className="max-w-2xl text-muted-foreground text-sm">
 					<RichMessage
 						message={m.keys_authenticate_rest_api}
 						tags={{
@@ -164,16 +164,16 @@ function ApiKeysSettingsPage() {
 			<DemoModeAlert>{m.api_access_is_disabled()}</DemoModeAlert>
 
 			{!isKeyAdmin && !readOnly && (
-				<Alert className="border-yellow-200 bg-yellow-50 text-yellow-800">
+				<Alert className="border-warning/30 bg-warning/10 text-warning">
 					<IconAlertTriangle />
 					<AlertTitle>{m.limited_access()}</AlertTitle>
-					<AlertDescription className="text-yellow-700">{m.only_organization_admins_can_issue()}</AlertDescription>
+					<AlertDescription className="text-warning">{m.only_organization_admins_can_issue()}</AlertDescription>
 				</Alert>
 			)}
 
 			<section className="space-y-3">
 				<div className="flex flex-wrap items-center justify-between gap-3">
-					<h2 className="text-lg font-semibold">{m.active()}</h2>
+					<h2 className="text-base font-medium">{m.active()}</h2>
 					{canManage && (
 						<Button type="button" size="sm" onClick={() => setCreatingOpen(true)}>
 							<IconPlus className="size-4" />
@@ -208,7 +208,7 @@ function ApiKeysSettingsPage() {
 			{inactive.length > 0 && (
 				<section className="space-y-3">
 					<div className="space-y-1">
-						<h2 className="text-lg font-semibold text-muted-foreground">{m.inactive()}</h2>
+						<h2 className="text-base font-medium text-muted-foreground">{m.inactive()}</h2>
 						<p className="text-sm text-muted-foreground">{m.revoked_or_expired_they()}</p>
 					</div>
 					<KeyTable keys={inactive} brandNames={brandNames} inactive />
@@ -493,8 +493,8 @@ function BrandCombobox({
 
 function IssuedKeyCard({ value }: { value: string }) {
 	return (
-		<Card className="flex-row flex-wrap items-center justify-between gap-3 border-emerald-500/40 bg-emerald-50/60 px-4 py-3">
-			<CardTitle className="flex items-center gap-2 text-emerald-700">
+		<Card className="flex-row flex-wrap items-center justify-between gap-3 border-success/40 bg-success/10 px-4 py-3">
+			<CardTitle className="flex items-center gap-2 text-success">
 				<IconCircleCheck className="size-5" />
 				{m.key_created()}
 			</CardTitle>

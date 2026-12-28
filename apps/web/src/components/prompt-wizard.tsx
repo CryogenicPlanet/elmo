@@ -247,7 +247,7 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 					/>
 				</p>
 				{error && (
-					<div className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 p-2 text-sm text-red-800">
+					<div className="flex items-start gap-2 rounded-md border border-danger/30 bg-danger/10 p-2 text-sm text-danger">
 						<AlertCircle className="h-4 w-4 flex-shrink-0 mt-0.5" />
 						<span>
 							<WriteErrorMessage message={error} />
@@ -283,7 +283,7 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 	return (
 		<div className="max-w-2xl mx-auto space-y-6">
 			<div className="space-y-2">
-				<h2 className="text-2xl font-bold">{m.brand_details()}</h2>
+				<h2 className="text-xl font-semibold tracking-tight">{m.brand_details()}</h2>
 				<p className="text-muted-foreground">{m.confirm_brand_identity_additional()}</p>
 				<div className="space-y-3">
 					<div>
@@ -331,7 +331,7 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 
 			<div className="space-y-3">
 				<div>
-					<h2 className="text-2xl font-bold">{m.competitors()}</h2>
+					<h2 className="text-xl font-semibold tracking-tight">{m.competitors()}</h2>
 					<p className="text-muted-foreground">{m.companies_you_want_tracked()}</p>
 				</div>
 				<CompetitorsEditor competitors={data.competitors} onChange={updateCompetitors} disabled={isSaving} />
@@ -341,14 +341,14 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 
 			<div className="space-y-3">
 				<div>
-					<h2 className="text-2xl font-bold">{m.prompts()}</h2>
+					<h2 className="text-xl font-semibold tracking-tight">{m.prompts()}</h2>
 					<p className="text-muted-foreground">{m.pick_which_ai_tracking()}</p>
 				</div>
 				<PromptsListEditor prompts={data.prompts} onChange={updatePrompts} showSystemTags={false} />
 			</div>
 
 			{submitError && (
-				<div className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-red-800">
+				<div className="flex items-start gap-3 rounded-lg border border-danger/30 bg-danger/10 p-4 text-danger">
 					<AlertCircle className="h-5 w-5 flex-shrink-0 mt-0.5" />
 					<div className="text-sm">
 						<WriteErrorMessage message={submitError} />

@@ -53,10 +53,10 @@ const NO_CHANGES: Record<ChangeType, () => string> = {
 };
 
 const CHANGE_ICONS: Record<ChangeType, ReactNode> = {
-	new_pages: <IconPlus className="h-3.5 w-3.5 text-green-600" />,
-	new_domains: <IconPlus className="h-3.5 w-3.5 text-green-600" />,
-	dropped_pages: <IconArrowDownRight className="h-3.5 w-3.5 text-red-600" />,
-	dropped_domains: <IconArrowDownRight className="h-3.5 w-3.5 text-red-600" />,
+	new_pages: <IconPlus className="h-3.5 w-3.5 text-success" />,
+	new_domains: <IconPlus className="h-3.5 w-3.5 text-success" />,
+	dropped_pages: <IconArrowDownRight className="h-3.5 w-3.5 text-danger" />,
+	dropped_domains: <IconArrowDownRight className="h-3.5 w-3.5 text-danger" />,
 };
 
 const MAX_VISIBLE_CHANGES = 6;
