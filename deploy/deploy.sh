@@ -1,10 +1,12 @@
 #!/bin/bash
 # Builds and (re)starts everything on the machine it runs on, as plain user services. Safe to run again.
+# The first run needs the address people will open: APP_URL=https://<machine>.<tailnet>.ts.net aeo/app/deploy/deploy.sh
 set -euo pipefail
 cd ~/aeo
 export PATH=$HOME/aeo/node/bin:$PATH
 
 if [ ! -f env ]; then
+	: "${APP_URL:?set it to the address people will open}"
 	umask 077
 	db_password=$(openssl rand -hex 24)
 	cat > env <<-ENV
@@ -37,7 +39,7 @@ if [ ! -d data ]; then
 fi
 
 cd app
-git fetch -q && git reset -q --hard origin/subscriptions
+git fetch -q && git reset -q --hard '@{upstream}'
 pnpm install --frozen-lockfile --silent
 pnpm --filter @workspace/web build
 

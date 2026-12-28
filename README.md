@@ -23,6 +23,39 @@
 
 <br />
 
+> [!WARNING]
+> **This fork has no login when you host it yourself.** Anyone who can reach it can read and change everything, through the app, the API and MCP. Run it inside a tailnet or another private network, and never on the public internet.
+
+## About This Fork
+
+This is a fork of [elmohq/elmo](https://github.com/elmohq/elmo) for watching your own projects from your own server:
+
+- **Uses your subscriptions.** Answers can come from Claude, ChatGPT and Google AI plans you already pay for, through each vendor's command-line app in a sandbox. Your connected apps, files and personal instructions stay out of the answers. Grok is included too, but its command-line app rarely searches the web. See [Subscriptions](packages/docs/content/docs/user-guide/providers.mdx#subscriptions), and check each vendor's terms first.
+- **Judges with GPT-6 Luna.** Set `MENTION_JUDGE=luna` to judge mentions and sentiment through OpenAI's Decisions API instead of Jev.
+- **Runs stronger models less often.** `MODEL_DELAY_HOURS` gives a model its own schedule, such as Sonnet daily and Opus weekly.
+- **Has no accounts.** The default `local` mode opens straight into the app.
+- **Has a new design.** All your projects are side by side, each question links to its answers and sources, and there is a dark theme. The screenshots further down show the original.
+
+### Run It in Your Tailnet
+
+`deploy/` runs Elmo as systemd user services on one Linux machine, without Docker. In `~/aeo` it expects:
+
+- `app`: a clone of this repo
+- `pg`: a PostgreSQL 18 build, with `pg/bin/postgres` inside
+- `node`: Node.js 24 with pnpm, with `node/bin/node` inside
+
+Install [bubblewrap](https://github.com/containers/bubblewrap) and the command-line apps you want to use (in `/usr/bin` or `~/aeo/engines/bin`), then:
+
+```bash
+APP_URL=https://<machine>.<tailnet>.ts.net ~/aeo/app/deploy/deploy.sh
+~/aeo/app/deploy/login.sh openai claude codex
+tailscale serve --bg 3100
+```
+
+`login.sh` signs each engine in separately from the logins you work with. Use `tailscale serve`, not `tailscale funnel`, which would put it on the internet. To update, run `deploy.sh` again.
+
+The rest of this README comes from the original project, so its cloud links, install steps and packages are for that version.
+
 > [!TIP]
 > **Don't want to self-host?** Elmo Cloud runs the same open-source platform for you, with managed hosting and automatic updates, from $29/mo. [Start with Cloud →](https://www.elmohq.com/pricing)
 
