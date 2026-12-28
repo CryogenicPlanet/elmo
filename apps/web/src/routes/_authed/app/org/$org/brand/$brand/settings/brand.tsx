@@ -25,7 +25,11 @@ import { updateBrandFn } from "@/server/brands";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/settings/brand")({
 	staticData: { crumb: m.brand },
-	head: pageHead({ title: m.brand_settings, description: m.manage_brand_name_and_website }),
+	head: pageHead({
+		localTitle: m.project_settings,
+		title: m.brand_settings,
+		description: m.manage_brand_name_and_website,
+	}),
 	component: BrandSettingsPage,
 });
 
@@ -66,7 +70,7 @@ function BrandSettingsPage() {
 		return (
 			<div className="space-y-6">
 				<div>
-					<h1 className="text-xl font-semibold tracking-tight">{m.brand()}</h1>
+					<h1 className="text-xl font-semibold tracking-tight">{m.project_settings()}</h1>
 					<p className="text-muted-foreground text-sm">{m.loading()}</p>
 				</div>
 			</div>
@@ -77,7 +81,7 @@ function BrandSettingsPage() {
 		return (
 			<div className="space-y-6">
 				<div>
-					<h1 className="text-xl font-semibold tracking-tight">{m.brand()}</h1>
+					<h1 className="text-xl font-semibold tracking-tight">{m.project_settings()}</h1>
 					<p className="text-destructive">{m.brand_not_found()}</p>
 				</div>
 			</div>
@@ -135,19 +139,19 @@ function BrandSettingsPage() {
 	return (
 		<div className="space-y-6 max-w-2xl">
 			<div>
-				<h1 className="text-xl font-semibold tracking-tight">{m.brand()}</h1>
+				<h1 className="text-xl font-semibold tracking-tight">{m.project_settings()}</h1>
 				<p className="text-muted-foreground text-sm">{m.manage_brand_name_and_website()}</p>
 			</div>
 
 			<form action={handleSubmit} className="space-y-6">
 				<div className="space-y-4">
 					<div className="space-y-2">
-						<Label htmlFor="name">{m.brand_name()}</Label>
+						<Label htmlFor="name">{m.project_name()}</Label>
 						<Input
 							id="name"
 							name="name"
 							type="text"
-							placeholder={m.brand_name()}
+							placeholder={m.project_name()}
 							defaultValue={brand.name}
 							required
 							disabled={isSubmitting}
@@ -157,7 +161,7 @@ function BrandSettingsPage() {
 
 					<SlugField
 						id="brand-slug"
-						label={m.brand_slug()}
+						label={m.project_slug()}
 						prefix={brandSlugPrefix(organization)}
 						value={slug}
 						onChange={setSlug}
@@ -200,7 +204,7 @@ function BrandSettingsPage() {
 
 					<div className="space-y-2">
 						<Label className="flex items-center gap-1.5">
-							{m.brand_aliases()}
+							{m.project_aliases()}
 							<Tooltip>
 								<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
 								<TooltipContent className="max-w-xs text-xs font-normal">

@@ -193,6 +193,7 @@ export function PromptsEditor({
 			setPrompts(next);
 			setBaseline(next);
 			invalidatePromptsSummary(brandId);
+			queryClient.invalidateQueries({ queryKey: ["monitor"] });
 			queryClient.invalidateQueries({ queryKey: brandKeys.detail(brandId) });
 			router.invalidate();
 		} catch (err) {

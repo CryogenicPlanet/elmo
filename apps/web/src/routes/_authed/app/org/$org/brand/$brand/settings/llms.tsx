@@ -44,7 +44,7 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/setting
 		]);
 		return { picker, premium };
 	},
-	head: pageHead({ description: m.choose_which_ai_models }),
+	head: pageHead({ localTitle: m.engines, description: m.choose_which_ai_models }),
 	component: LlmsSettingsPage,
 });
 
@@ -54,7 +54,7 @@ function LlmsSettingsPage() {
 	return (
 		<div className="max-w-6xl space-y-8">
 			<div>
-				<h1 className="text-xl font-semibold tracking-tight">{m.llms()}</h1>
+				<h1 className="text-xl font-semibold tracking-tight">{m.engines()}</h1>
 				<p className="text-muted-foreground text-sm">{m.your_prompts_are_evaluated()}</p>
 			</div>
 
@@ -151,17 +151,17 @@ function PlatformTierCard({
 	renderGroup: (group: PlatformGroup) => ReactNode;
 }) {
 	return (
-		<Card className="gap-0 py-0">
+		<section className="divide-y border-y">
 			{groups.map((group, index) => (
 				<div key={group.id} className={cn("flex flex-col gap-6 py-6", index > 0 && "border-t")}>
-					<CardHeader>
+					<CardHeader className="px-0">
 						<CardTitle>{group.title}</CardTitle>
 						<CardDescription>{group.description}</CardDescription>
 					</CardHeader>
-					<CardContent>{renderGroup(group)}</CardContent>
+					<CardContent className="px-0">{renderGroup(group)}</CardContent>
 				</div>
 			))}
-		</Card>
+		</section>
 	);
 }
 
@@ -205,21 +205,19 @@ function PlatformGroups({ picker }: { picker: ModelPickerState }) {
 			{/* Self-hosted only: the operator pays these bills, and the figure that
 			    decides a pick is what the whole selection costs, not one row of it. */}
 			{spend && costBasis && (
-				<div className="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-muted/30 px-4 py-3">
+				<div className="flex flex-wrap items-center justify-between gap-3 py-1">
 					<p className="text-sm text-muted-foreground">
 						{m.estimated_provider_spend_for({
 							enabledPrompts: costBasis.enabledPrompts,
 							runsPerDay: costBasis.runsPerDay,
 						})}
 					</p>
-					<Badge variant="secondary" className="font-mono tabular-nums">
-						{m.monthly_cost({ saved: formatUsd(spend.saved) })}
-					</Badge>
+					<span className="text-sm font-medium tabular-nums">{m.monthly_cost({ saved: formatUsd(spend.saved) })}</span>
 				</div>
 			)}
 
 			{limit !== null && (
-				<div className="flex items-center justify-between gap-3 rounded-md border bg-muted/30 px-4 py-3">
+				<div className="flex items-center justify-between gap-3 py-1">
 					<p className="text-sm text-muted-foreground">{m.plan_platform_limit_any_combination({ limit })}</p>
 					<Badge variant={overLimit ? "destructive" : "secondary"}>
 						{m.picks_used({ selected: selected.size, limit })}
@@ -410,7 +408,7 @@ const PROVIDER_GRID = "grid grid-cols-[minmax(7rem,1fr)_1.5fr_1fr] gap-x-4";
 
 function AddPlatformsCard({ platforms }: { platforms: ModelPickerState["unconfiguredPlatforms"] }) {
 	return (
-		<Card>
+		<Card className="border-0 shadow-none py-0 [&>div]:px-0">
 			<CardHeader>
 				<CardTitle>{m.track_more_platforms()}</CardTitle>
 				<CardDescription>
@@ -460,7 +458,7 @@ function AddPlatformsCard({ platforms }: { platforms: ModelPickerState["unconfig
 
 /** A cell's providers, or a dash when a platform can't be reached that way. */
 function ProviderLinks({ providers }: { providers: ModelPickerState["unconfiguredPlatforms"][number]["providers"] }) {
-	if (providers.length === 0) return <span className="text-sm text-muted-foreground">—</span>;
+	if (providers.length === 0) return <span className="text-sm text-muted-foreground">–</span>;
 
 	return (
 		<span className="flex flex-wrap gap-x-2 gap-y-1">

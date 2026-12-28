@@ -20,7 +20,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu";
-import { Input } from "@workspace/ui/components/input";
+
 import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/components/popover";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Switch } from "@workspace/ui/components/switch";
@@ -183,14 +183,15 @@ function PremiumModelsField({
  * runtime: Tailwind only generates class names that appear literally in source.
  */
 const GRID_COLS: Record<string, string> = {
-	"system-basic": "md:grid-cols-[2.25rem_minmax(0,1fr)_6rem_minmax(14rem,1fr)_2.75rem]",
-	"system-premium": "md:grid-cols-[2.25rem_minmax(0,1fr)_6rem_minmax(14rem,1fr)_5.5rem_2.75rem]",
-	"plain-basic": "md:grid-cols-[2.25rem_minmax(0,1fr)_minmax(14rem,1fr)_2.75rem]",
-	"plain-premium": "md:grid-cols-[2.25rem_minmax(0,1fr)_minmax(14rem,1fr)_5.5rem_2.75rem]",
-	"system-basic-country": "md:grid-cols-[2.25rem_minmax(0,1fr)_6rem_minmax(10rem,1fr)_6rem_8rem_2.75rem]",
-	"system-premium-country": "md:grid-cols-[2.25rem_minmax(0,1fr)_6rem_minmax(10rem,1fr)_6rem_8rem_5.5rem_2.75rem]",
-	"plain-basic-country": "md:grid-cols-[2.25rem_minmax(0,1fr)_minmax(10rem,1fr)_6rem_8rem_2.75rem]",
-	"plain-premium-country": "md:grid-cols-[2.25rem_minmax(0,1fr)_minmax(10rem,1fr)_6rem_8rem_5.5rem_2.75rem]",
+	"system-basic": "@4xl/editor:grid-cols-[2.25rem_minmax(0,1fr)_6rem_minmax(14rem,1fr)_2.75rem]",
+	"system-premium": "@4xl/editor:grid-cols-[2.25rem_minmax(0,1fr)_6rem_minmax(14rem,1fr)_5.5rem_2.75rem]",
+	"plain-basic": "@4xl/editor:grid-cols-[2.25rem_minmax(0,1fr)_minmax(14rem,1fr)_2.75rem]",
+	"plain-premium": "@4xl/editor:grid-cols-[2.25rem_minmax(0,1fr)_minmax(14rem,1fr)_5.5rem_2.75rem]",
+	"system-basic-country": "@4xl/editor:grid-cols-[2.25rem_minmax(0,1fr)_6rem_minmax(9rem,0.46fr)_6rem_8rem_2.75rem]",
+	"system-premium-country":
+		"@4xl/editor:grid-cols-[2.25rem_minmax(0,1fr)_6rem_minmax(9rem,0.46fr)_6rem_8rem_5.5rem_2.75rem]",
+	"plain-basic-country": "@4xl/editor:grid-cols-[2.25rem_minmax(0,1fr)_minmax(9rem,0.46fr)_6rem_8rem_2.75rem]",
+	"plain-premium-country": "@4xl/editor:grid-cols-[2.25rem_minmax(0,1fr)_minmax(9rem,0.46fr)_6rem_8rem_5.5rem_2.75rem]",
 };
 
 /** Columns: [select] [text] [system?] [tags] [country and language?] [premium?] [switch]. */
@@ -288,7 +289,9 @@ function ColumnHeader({
 	disabled: boolean;
 }) {
 	return (
-		<div className={`hidden md:grid ${gridCols} gap-2 text-sm font-medium text-muted-foreground border-b pb-2`}>
+		<div
+			className={`hidden @4xl/editor:grid ${gridCols} gap-2 text-sm font-medium text-muted-foreground border-b pb-2`}
+		>
 			<div className="flex justify-center">
 				<Checkbox
 					checked={allSelected}
@@ -307,7 +310,7 @@ function ColumnHeader({
 				</Tooltip>
 			</div>
 			{showSystemTags && (
-				<div className="hidden md:flex items-center gap-1">
+				<div className="hidden @4xl/editor:flex items-center gap-1">
 					{m.system()}
 					<Tooltip>
 						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
@@ -424,12 +427,17 @@ function PromptTextField({
 						<TooltipContent>{m.suggested_save_to_start()}</TooltipContent>
 					</Tooltip>
 				)}
-				<Input
+				<Textarea
+					rows={1}
 					value={prompt.value}
 					onChange={(e) => onValueChange(e.target.value)}
 					placeholder={lead ? m.another_wording_of_this() : m.enter_prompt_text()}
 					aria-label={lead ? m.variant_of_prompt({ prompt: lead.value }) : undefined}
-					className={cn("min-w-0", prompt.suggested && "pl-8", ACTIONS_PADDING[actions])}
+					className={cn(
+						"min-w-0 min-h-9 resize-none border-transparent dark:bg-transparent hover:border-input focus-visible:bg-card",
+						prompt.suggested && "pl-8",
+						ACTIONS_PADDING[actions],
+					)}
 				/>
 				<div className="absolute inset-y-0 right-1.5 flex items-center gap-0.5">
 					<RowMenu prompt={prompt} onAddVariant={onAddVariant} onTranslate={onTranslate} />
@@ -548,7 +556,7 @@ function PendingRows({ count, gridCols }: { count: number; gridCols: string }) {
 		<>
 			{PENDING_WIDTHS.slice(0, count).map((width) => (
 				<div key={width} aria-hidden className={`grid grid-cols-1 ${gridCols} gap-2 items-center py-2`}>
-					<Skeleton className="hidden md:block mx-auto size-4 rounded-[4px]" />
+					<Skeleton className="hidden @4xl/editor:block mx-auto size-4 rounded-[4px]" />
 					<Skeleton className="h-4" style={{ width }} />
 				</div>
 			))}
@@ -559,7 +567,6 @@ function PendingRows({ count, gridCols }: { count: number; gridCols: string }) {
 function PromptRow({
 	prompt,
 	index,
-	total,
 	update,
 	remove,
 	allTagOptions,
@@ -578,7 +585,6 @@ function PromptRow({
 }: {
 	prompt: EditablePrompt;
 	index: number;
-	total: number;
 	update: (index: number, patch: Partial<EditablePrompt>) => void;
 	remove: (index: number) => void;
 	allTagOptions: { value: string }[];
@@ -605,7 +611,7 @@ function PromptRow({
 			)}
 		>
 			{changedKeys?.has(prompt._key) && <span className="sr-only">{m.has_unsaved_changes()}</span>}
-			<div className={`md:hidden flex flex-col gap-2 pb-3 ${index < total - 1 ? "border-b" : ""}`}>
+			<div className="@4xl/editor:hidden flex flex-col gap-2">
 				<div className="flex items-start gap-2">
 					<PromptTextField
 						prompt={prompt}
@@ -649,7 +655,7 @@ function PromptRow({
 			</div>
 
 			<div
-				className={`hidden md:grid ${gridCols} gap-2 items-start [&_[data-slot=input]]:not-focus-visible:not-hover:border-transparent [&_[data-slot=input]]:shadow-none [&_[data-slot=select-trigger]]:not-focus-visible:not-hover:border-transparent`}
+				className={`hidden @4xl/editor:grid ${gridCols} gap-2 items-start [&_[role=combobox]]:not-focus-visible:not-hover:border-transparent [&_[role=combobox]]:bg-transparent [&_[data-slot=select-trigger]]:not-focus-visible:not-hover:border-transparent`}
 			>
 				<div className="flex justify-center pt-2">
 					<Checkbox checked={selected} onCheckedChange={onToggleSelect} aria-label={m.select_prompt()} />
@@ -786,7 +792,7 @@ function SelectionBar({
 	onClear: () => void;
 }) {
 	return (
-		<div className="hidden md:flex flex-wrap items-center justify-between gap-x-2 gap-y-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
+		<div className="hidden @4xl/editor:flex flex-wrap items-center justify-between gap-x-2 gap-y-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
 			<span className="text-muted-foreground">
 				<RichMessage
 					message={m.count_selected}
@@ -935,7 +941,7 @@ export function PromptsListEditor({
 	const gridCols = gridColsFor({ system: showSystemTags, premium: Boolean(premium), country: Boolean(locales) });
 
 	return (
-		<div className="space-y-4">
+		<div className="@container/editor space-y-4">
 			{liveSelectedCount > 0 && (
 				<SelectionBar count={liveSelectedCount} onSetEnabled={applyEnabledToSelection} onClear={clearSelection} />
 			)}
@@ -981,13 +987,12 @@ export function PromptsListEditor({
 					</div>
 				</div>
 			) : (
-				<div className="space-y-3">
+				<div className="divide-y border-y [&>div]:py-2 [&_[data-slot=badge]]:rounded-sm">
 					{prompts.map((prompt, index) => (
 						<PromptRow
 							key={prompt._key}
 							prompt={prompt}
 							index={index}
-							total={prompts.length}
 							update={update}
 							remove={remove}
 							allTagOptions={allTagOptions}

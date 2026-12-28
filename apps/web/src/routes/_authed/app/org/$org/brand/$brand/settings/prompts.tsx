@@ -72,7 +72,7 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/setting
 				: undefined,
 		};
 	},
-	head: pageHead({ description: m.add_edit_or_remove_tracked }),
+	head: pageHead({ localTitle: m.edit_questions, description: m.add_edit_or_remove_tracked }),
 	pendingComponent: PromptsSettingsSkeleton,
 	component: PromptsSettingsPage,
 });
@@ -85,8 +85,8 @@ function PromptsSettingsPage() {
 		<PromptsEditor
 			initialPrompts={brandPrompts}
 			brandId={brandId}
-			pageTitle={m.prompts()}
-			pageDescription={m.add_edit_or_remove_your()}
+			pageTitle={m.edit_questions()}
+			pageDescription={m.edit_questions_note()}
 			premium={premium}
 			marketSupport={marketSupport}
 		/>

@@ -504,12 +504,12 @@ export const SelfHostedSuggestsMorePlatforms: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(await canvas.findByText("Track more platforms")).toBeVisible();
+		await expect(await canvas.findByText("Track More Platforms")).toBeVisible();
 		// Scrapers and APIs are separate columns, since they return different data.
 		await expect(await canvas.findByText("Scrapers")).toBeVisible();
 		await expect(await canvas.findByText("Direct APIs")).toBeVisible();
 		// Neither Claude nor Perplexity has a scraper, so each shows a gap.
-		await expect((await canvas.findAllByText("—")).length).toBe(2);
+		await expect((await canvas.findAllByText("–")).length).toBe(2);
 
 		// Provider names link into their own section of the setup guide.
 		await expect(await canvas.findByRole("link", { name: "Anthropic" })).toHaveAttribute(
@@ -532,7 +532,7 @@ export const CloudHidesPlatformSuggestions: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.queryByText("Track more platforms")).toBeNull();
+		await expect(canvas.queryByText("Track More Platforms")).toBeNull();
 	},
 };
 
@@ -567,7 +567,7 @@ export const Whitelabel: Story = {
 		await expect(await canvas.findByText("ChatGPT")).toBeVisible();
 
 		// Operator detail withheld, like cloud.
-		await expect(canvas.queryByText("Track more platforms")).toBeNull();
+		await expect(canvas.queryByText("Track More Platforms")).toBeNull();
 		await expect(canvas.queryByText(/\/run/)).toBeNull();
 		await expect(canvas.queryByText(/brightdata/i)).toBeNull();
 

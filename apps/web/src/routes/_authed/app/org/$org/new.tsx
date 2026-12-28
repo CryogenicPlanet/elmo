@@ -2,10 +2,11 @@ import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-ro
 import { Button, buttonVariants } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { Label } from "@workspace/ui/components/label";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import FullPageCard from "@/components/full-page-card";
 import { PlatformSelectionStep } from "@/components/platform-selection-step";
 import { WriteErrorMessage } from "@/components/write-error-message";
+import { useDeploymentMode } from "@/hooks/use-deployment-features";
 import { useOrganizationsChanged } from "@/hooks/use-organizations";
 import { useOrganizationParams } from "@/hooks/use-route-params";
 import { validateWebsiteUrl } from "@/lib/brand-website";
@@ -17,7 +18,7 @@ import { createBrandInOrgFn } from "@/server/brands";
 import { getOnboardingPlatformStateFn, type OnboardingPlatformState } from "@/server/platform-picks";
 
 export const Route = createFileRoute("/_authed/app/org/$org/new")({
-	staticData: { crumb: m.new_brand },
+	staticData: { crumb: m.new_brand, shell: "home" },
 	loader: ({ context }) => {
 		const { brandCreation, name, id } = context.organization;
 		if (brandCreation.kind === "not-offered") {
@@ -29,11 +30,40 @@ export const Route = createFileRoute("/_authed/app/org/$org/new")({
 			blocked: brandCreation.kind === "denied" ? brandCreation : null,
 		};
 	},
-	head: pageHead({ description: m.start_tracking_new_brand }),
+	head: pageHead({ localTitle: m.new_project, description: m.start_tracking_new_brand }),
 	component: NewBrandPage,
 });
 
+function ProjectForm({
+	title,
+	subtitle,
+	children,
+	showBackButton,
+}: {
+	title: string;
+	subtitle: string;
+	children: ReactNode;
+	showBackButton?: boolean;
+}) {
+	if (useDeploymentMode() !== "local")
+		return (
+			<FullPageCard title={title} subtitle={subtitle} showBackButton={showBackButton}>
+				{children}
+			</FullPageCard>
+		);
+	return (
+		<div className="max-w-xl space-y-6">
+			<div>
+				<h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+				<p className="text-muted-foreground text-sm mt-1">{subtitle}</p>
+			</div>
+			{children}
+		</div>
+	);
+}
+
 function NewBrandPage() {
+	const local = useDeploymentMode() === "local";
 	const { organizationId, organizationName, blocked } = Route.useLoaderData();
 	const organizationParams = useOrganizationParams();
 	const [step, setStep] = useState<"details" | "platforms">("details");
@@ -120,7 +150,7 @@ function NewBrandPage() {
 
 	if (step === "platforms" && platformState) {
 		return (
-			<FullPageCard
+			<ProjectForm
 				title={m.create_brand_name({ brandName: details.brandName })}
 				subtitle={m.choose_which_ai_platforms()}
 			>
@@ -132,21 +162,21 @@ function NewBrandPage() {
 					error={error}
 					onBack={() => setStep("details")}
 					onSubmit={() => createBrand(details.brandName, details.website, [...selected])}
-					submitLabel={isLoading ? m.creating() : m.create_brand()}
+					submitLabel={isLoading ? m.creating() : local ? m.create_project() : m.create_brand()}
 				/>
-			</FullPageCard>
+			</ProjectForm>
 		);
 	}
 
 	return (
-		<FullPageCard
-			title={m.create_new_brand()}
-			subtitle={m.start_tracking_brand_in({ organizationName })}
+		<ProjectForm
+			title={local ? m.new_project() : m.create_new_brand()}
+			subtitle={local ? m.new_project_note() : m.start_tracking_brand_in({ organizationName })}
 			showBackButton
 		>
 			<form action={handleDetailsSubmit} className="space-y-4">
 				<div className="space-y-2">
-					<Label htmlFor="brandName">{m.brand_name()}</Label>
+					<Label htmlFor="brandName">{local ? m.project_name() : m.brand_name()}</Label>
 					<Input
 						id="brandName"
 						name="brandName"
@@ -181,6 +211,6 @@ function NewBrandPage() {
 					{isLoading ? m.creating() : m.continue_action()}
 				</Button>
 			</form>
-		</FullPageCard>
+		</ProjectForm>
 	);
 }
