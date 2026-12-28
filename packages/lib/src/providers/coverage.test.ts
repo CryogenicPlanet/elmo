@@ -18,6 +18,7 @@ import {
 	RETIRED_STATUS_TARGETS,
 	SCRAPER_PROVIDER_LABELS,
 	STATUS_TARGETS,
+	SUBSCRIPTION_PROVIDER_LABELS,
 } from "@workspace/config/scrape-targets";
 import { describe, expect, it } from "vitest";
 import { describeProvider, getAllProviders, isGroundedApiTarget, resolveProviderAccess } from "./index";
@@ -117,6 +118,7 @@ describe("provider display labels", () => {
 		const labelled = [
 			...SCRAPER_PROVIDER_LABELS.map(([id, name]) => [id, name, "scraped"]),
 			...API_PROVIDER_LABELS.map(([id, name]) => [id, name, "api"]),
+			...SUBSCRIPTION_PROVIDER_LABELS.map(([id, name]) => [id, name, "api"]),
 		];
 		expect(labelled.sort()).toEqual(shipped.sort());
 	});

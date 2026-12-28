@@ -116,7 +116,18 @@ export const API_PROVIDER_LABELS = [
 	["openrouter", "OpenRouter"],
 ] as const;
 
-const PROVIDER_LABELS = new Map<string, string>([...SCRAPER_PROVIDER_LABELS, ...API_PROVIDER_LABELS]);
+/** Vendors' own CLIs, signed in to a personal plan on the machine the worker runs on. */
+export const SUBSCRIPTION_PROVIDER_LABELS = [
+	["claude-code", "Claude Subscription"],
+	["codex", "ChatGPT Subscription"],
+	["grok-build", "Grok Subscription"],
+] as const;
+
+const PROVIDER_LABELS = new Map<string, string>([
+	...SCRAPER_PROVIDER_LABELS,
+	...API_PROVIDER_LABELS,
+	...SUBSCRIPTION_PROVIDER_LABELS,
+]);
 
 export function providerLabel(provider: string): string {
 	return PROVIDER_LABELS.get(provider) ?? provider;

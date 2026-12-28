@@ -54,6 +54,10 @@ const FANOUT_SUPPORT: Record<string, FanoutSupport> = {
 	"gemini:gemini-api": SUPPORTED,
 	"*:zai-api": NEVER,
 
+	"*:claude-code": SUPPORTED,
+	"*:codex": SUPPORTED,
+	"*:grok-build": SUPPORTED,
+
 	"*:openrouter": NEVER,
 	"*:stub": NEVER,
 };

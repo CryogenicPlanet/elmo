@@ -641,6 +641,24 @@ export function extractCitationsFromSearchapi(rawOutput: any): Citation[] {
 	});
 }
 
+function extractTextFromSubscription(rawOutput: any): string {
+	return firstText("No content.", [() => textOrNull(rawOutput?.answer)]);
+}
+
+/** A link target may hold one level of parentheses, as Wikipedia's do. */
+const ANSWER_LINK = /\[([^\]]*)\]\((https?:\/\/(?:[^\s()]|\([^\s()]*\))+)|(https?:\/\/[^\s<>()[\]"'`]+)/g;
+
+/** `retrieved` is everything the searches returned, so it only lends titles to the links the answer gives. */
+function extractCitationsFromSubscription(rawOutput: any): Citation[] {
+	return collectCitations((add) => {
+		const titles = new Map(asArray(rawOutput?.retrieved).map((result: any) => [result?.url, result?.title]));
+		for (const [, label, linked, bare] of String(rawOutput?.answer ?? "").matchAll(ANSWER_LINK)) {
+			const url = linked ?? bare?.replace(/[.,;:!?*_]+$/, "");
+			add(url, titles.get(url) ?? label);
+		}
+	});
+}
+
 export function extractCitations(rawOutput: any, providerOrEngine: string): Citation[] {
 	return extractor(providerOrEngine)?.citations(rawOutput) ?? [];
 }
@@ -662,6 +680,7 @@ interface Extractor {
 
 const OPENAI: Extractor = { text: extractTextFromOpenAI, citations: extractCitationsFromOpenAI };
 const ANTHROPIC: Extractor = { text: extractTextFromAnthropic, citations: extractCitationsFromAnthropic };
+const SUBSCRIPTION: Extractor = { text: extractTextFromSubscription, citations: extractCitationsFromSubscription };
 const DATAFORSEO: Extractor = { text: extractTextFromDataforseo, citations: extractCitationsFromDataforseo };
 
 /** By provider (how the data was fetched), or by engine for runs that don't name one. */
@@ -675,6 +694,9 @@ const EXTRACTORS: Record<string, Extractor> = {
 	"mistral-api": { text: extractTextFromMistral, citations: extractCitationsFromMistral },
 	"gemini-api": { text: extractTextFromGemini, citations: extractCitationsFromGemini },
 	"zai-api": { text: extractTextFromZai, citations: extractCitationsFromZai },
+	"claude-code": SUBSCRIPTION,
+	codex: SUBSCRIPTION,
+	"grok-build": SUBSCRIPTION,
 	dataforseo: DATAFORSEO,
 	google: DATAFORSEO,
 	"google-ai-mode": DATAFORSEO,

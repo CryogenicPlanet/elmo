@@ -17,6 +17,10 @@ const PROVIDER_COST_ESTIMATES_USD: Record<string, number> = {
 	"gemini-api": 0.005,
 	"zai-api": 0.005,
 	openrouter: 0.005,
+	// Covered by a flat monthly plan.
+	"claude-code": 0,
+	codex: 0,
+	"grok-build": 0,
 	stub: 0,
 };
 

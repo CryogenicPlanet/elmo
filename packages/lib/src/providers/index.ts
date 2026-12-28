@@ -13,6 +13,9 @@ import { oxylabs } from "./registry/oxylabs";
 import { searchapi } from "./registry/searchapi";
 import { stub } from "./registry/stub";
 import { zaiApi } from "./registry/zai-api";
+import { claudeCode } from "./subscriptions/claude-code";
+import { codex } from "./subscriptions/codex";
+import { grokBuild } from "./subscriptions/grok";
 import type { ModelConfig, Provider, ProviderAccess } from "./types";
 
 export { validateScrapeTargets } from "./config";
@@ -41,6 +44,9 @@ const providerMap: Record<string, Provider> = {
 	"zai-api": zaiApi,
 	dataforseo,
 	openrouter,
+	"claude-code": claudeCode,
+	codex,
+	"grok-build": grokBuild,
 	stub,
 };
 

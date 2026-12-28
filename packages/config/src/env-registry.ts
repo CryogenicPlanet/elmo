@@ -243,6 +243,34 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 			"API key for Jev (typesafe.ai), which judges which answers mention a brand or competitor, and the sentiment toward each. The worker needs this or OPENROUTER_API_KEY, and calls TypeSafe directly when both are set.",
 	},
 	{
+		name: "MENTION_JUDGE",
+		scope: "server",
+		requiredBy: "optional",
+		description:
+			"Set to 'luna' to judge mentions and sentiment with GPT-6 Luna through OpenAI's Decisions API and OPENAI_API_KEY, instead of with Jev.",
+	},
+	{
+		name: "SUBSCRIPTION_ENGINES_DIR",
+		scope: "server",
+		requiredBy: "optional",
+		description:
+			"Directory holding the sandboxed CLIs and logins behind the claude-code, codex and grok-build providers. Linux only: it needs bubblewrap.",
+	},
+	{
+		name: "SUBSCRIPTION_CONCURRENCY",
+		scope: "server",
+		requiredBy: "optional",
+		description:
+			"How many calls each subscription provider makes at once. Defaults to 2.",
+	},
+	{
+		name: "SUBSCRIPTION_MAX_USAGE_PERCENT",
+		scope: "server",
+		requiredBy: "optional",
+		description:
+			"Stop using a subscription once this much of any of its quota windows is used, by Elmo or anyone else, until the window resets. Defaults to 50.",
+	},
+	{
 		name: "REPROCESS_DAYS",
 		scope: "server",
 		requiredBy: "optional",

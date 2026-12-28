@@ -21,6 +21,7 @@ import {
 	TooLarge,
 	typesafeTransport,
 } from "./jev";
+import { LUNA_MODEL, lunaTransport } from "./luna";
 import { matcher, mentionOffsets, quoteOptions, type Sentence, sentences } from "./passages";
 
 export interface RunMentions {
@@ -50,6 +51,7 @@ const MAX_ANSWER_CHARS = 50_000;
 
 /** A label, not the model called: changing it re-judges history. */
 const JUDGE_VERSION = "jev-1.13.0+request-1";
+const LUNA_JUDGE_VERSION = "gpt-6-luna+request-1";
 
 /** A name the judge can't rule out still counts, so a doubtful judge never hides a real mention. */
 const MENTION_THRESHOLD = 0.3;
@@ -260,6 +262,11 @@ export function jevAnalyzer(
 			return collect(subjects, records);
 		},
 	};
+}
+
+export function lunaAnalyzer(openAiKey: () => string | undefined): MentionAnalyzer {
+	if (!openAiKey()?.trim()) throw new Error("MENTION_JUDGE=luna needs OPENAI_API_KEY");
+	return jevAnalyzer(adaptivePool(lunaTransport(openAiKey)), MAX_IN_FLIGHT, LUNA_MODEL, LUNA_JUDGE_VERSION);
 }
 
 /**
