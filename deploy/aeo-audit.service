@@ -1,0 +1,9 @@
+[Unit]
+Description=AEO: weekly site audits
+Requires=aeo-postgres.service
+After=aeo-postgres.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/aeo/env
+ExecStart=%h/aeo/app/deploy/audit.sh

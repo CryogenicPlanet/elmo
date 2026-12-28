@@ -7,7 +7,7 @@ export interface WebResult {
 }
 
 /** What every subscription CLI's run is stored as, whatever its own output looks like. */
-export interface SubscriptionAnswer {
+interface SubscriptionAnswer {
 	answer: string;
 	/** Everything the searches returned. The answer's own links are what it cited. */
 	retrieved: WebResult[];

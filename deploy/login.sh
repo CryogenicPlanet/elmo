@@ -30,7 +30,6 @@ claude() {
 }
 codex() {
 	step "ChatGPT"
-	rm -f "$engines/codex/.codex/auth.json"
 	run_in codex codex login --device-auth
 }
 grok() {

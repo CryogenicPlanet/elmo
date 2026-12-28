@@ -44,7 +44,7 @@ pnpm --filter @workspace/web build
 mkdir -p ~/.config/systemd/user
 cp deploy/*.service deploy/*.timer ~/.config/systemd/user/
 systemctl --user daemon-reload
-systemctl --user enable -q --now aeo-postgres.service aeo-backup.timer
+systemctl --user enable -q --now aeo-postgres.service aeo-backup.timer aeo-audit.timer
 ~/aeo/pg/bin/psql "${DATABASE_URL%/elmo}/postgres" -tAc "select 1 from pg_database where datname='elmo'" | grep -q 1 ||
 	~/aeo/pg/bin/createdb --maintenance-db="${DATABASE_URL%/elmo}/postgres" elmo
 (cd packages/lib && pnpm exec drizzle-kit migrate)
