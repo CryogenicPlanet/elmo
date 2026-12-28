@@ -9,7 +9,7 @@ run_in() { local home=$engines/$1; mkdir -p "$home"; shift; (cd "$home" && env -
 step() { printf '\n\033[1m%s\033[0m\n' "$1"; }
 add_target() {
 	local targets; targets=$(sed -n 's/^SCRAPE_TARGETS=//p' "$env_file")
-	[[ ",$targets," == *",$1,"* ]] || sed -i "s|^SCRAPE_TARGETS=.*|SCRAPE_TARGETS=$targets,$1|" "$env_file"
+	[[ ",$targets," == *",${1%:online}:"* ]] || sed -i "s|^SCRAPE_TARGETS=.*|SCRAPE_TARGETS=$targets,$1|" "$env_file"
 }
 
 openai() {
@@ -38,7 +38,7 @@ grok() {
 }
 antigravity() {
 	step "Antigravity"
-	run_in antigravity env AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1 AGY_CLI_DISABLE_AUTO_UPDATE=1 agy login --no-browser
+	run_in antigravity env AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1 AGY_CLI_DISABLE_AUTO_UPDATE=1 agy login --no-browser && add_target gemini:antigravity:online
 }
 
 [ $# -gt 0 ] || set -- openai claude codex grok antigravity
