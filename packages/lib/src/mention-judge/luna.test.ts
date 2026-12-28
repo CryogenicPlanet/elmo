@@ -47,6 +47,16 @@ describe("lunaTransport", () => {
 		]);
 	});
 
+	it("answers a question with one choice itself, since the API rejects those", async () => {
+		const evidence = { type: "choice" as const, instructions: "Which?", criteria: { p1: "Elmo is great." } };
+		const fetchImpl = respond(200, answered);
+		const withEvidence = { ...request, questions: { ...request.questions, brand__evidence: evidence } };
+		const { answers } = await lunaTransport(() => "sk", fetchImpl)(withEvidence);
+		expect(answers.brand__evidence).toEqual({ choice: "p1", probabilities: { p1: 1 } });
+		const sent = JSON.parse(String(fetchImpl.mock.calls[0][1]?.body));
+		expect(sent.questions.map((question: { name: string }) => question.name)).toEqual(["brand__verdict"]);
+	});
+
 	it("throws on a missing or refused answer rather than judging on half of one", async () => {
 		await expect(ask(respond(200, { answers: [] }))).rejects.toThrow("no answer");
 		const refusal = { answers: [{ type: "refusal", name: "brand__verdict" }] };

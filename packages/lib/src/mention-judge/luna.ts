@@ -1,5 +1,12 @@
 /** GPT-6 Luna through OpenAI's Decisions API, which answers the same choice questions as Jev. */
-import { type JevRequest, type JevResponse, type JevTransport, RateLimited, TooLarge } from "./jev";
+import {
+	type JevChoiceQuestion,
+	type JevRequest,
+	type JevResponse,
+	type JevTransport,
+	RateLimited,
+	TooLarge,
+} from "./jev";
 
 export const LUNA_MODEL = "gpt-6-luna";
 const ENDPOINT = "https://api.openai.com/v1/decisions";
@@ -14,6 +21,12 @@ type DecisionAnswer =
 	  }
 	| { type: "refusal"; name: string };
 
+/** The API rejects a question with fewer than two choices, and one choice leaves nothing to decide. */
+function onlyChoice({ criteria }: JevChoiceQuestion): string | undefined {
+	const choices = Object.keys(criteria);
+	return choices.length === 1 ? choices[0] : undefined;
+}
+
 function decisionsBody({ model, state, questions }: JevRequest) {
 	const { rules, ...evidence } = state;
 	return {
@@ -22,12 +35,14 @@ function decisionsBody({ model, state, questions }: JevRequest) {
 			{ role: "developer", content: String(rules ?? "") },
 			{ role: "user", content: [{ type: "input_json", data: { state: evidence } }] },
 		],
-		questions: Object.entries(questions).map(([name, { type, instructions, criteria }]) => ({
-			type,
-			name,
-			instructions,
-			choices: Object.entries(criteria).map(([value, description]) => ({ value, description })),
-		})),
+		questions: Object.entries(questions)
+			.filter(([, question]) => !onlyChoice(question))
+			.map(([name, { type, instructions, criteria }]) => ({
+				type,
+				name,
+				instructions,
+				choices: Object.entries(criteria).map(([value, description]) => ({ value, description })),
+			})),
 	};
 }
 
@@ -46,7 +61,9 @@ export function lunaTransport(apiKey: () => string | undefined, fetchImpl: typeo
 		const body = (await response.json()) as { answers?: DecisionAnswer[]; usage?: JevResponse["usage"] };
 		const byName = new Map((body.answers ?? []).map((answer) => [answer.name, answer]));
 		const answers = Object.fromEntries(
-			Object.keys(request.questions).map((name) => {
+			Object.entries(request.questions).map(([name, question]) => {
+				const only = onlyChoice(question);
+				if (only) return [name, { choice: only, probabilities: { [only]: 1 } }];
 				const answer = byName.get(name);
 				if (answer?.type !== "choice" || !answer.probabilities?.length)
 					throw new Error(`Luna ${answer?.type === "refusal" ? "refused" : "returned no answer to"} "${name}"`);
