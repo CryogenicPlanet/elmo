@@ -61,12 +61,10 @@ export function Status({ error }: { error: boolean }) {
 }
 export function Heading({ title, children, note }: { title: string; children?: ReactNode; note?: string }) {
 	return (
-		<div className="flex flex-wrap justify-between items-center gap-3 mb-6">
-			<div>
-				<h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-				{note && <p className="mt-1 text-[13px] text-muted-foreground">{note}</p>}
-			</div>
+		<div className="grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1 mb-6">
+			<h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
 			{children}
+			{note && <p className="col-span-2 text-[13px] text-muted-foreground text-pretty">{note}</p>}
 		</div>
 	);
 }
@@ -80,13 +78,13 @@ export function Rate({ rows }: { rows: Answer[] }) {
 	const percent = rows.length ? named / rows.length : 0;
 	return (
 		<span className="flex items-center gap-2 tabular-nums">
-			<span className={cn("w-10 font-medium", named > 0 && "text-success")}>
+			<span className={cn("w-10 font-medium", named > 0 && "text-brand")}>
 				{rows.length ? percent.toLocaleString(getLocale(), { style: "percent" }) : "–"}
 			</span>
 			<span className="hidden @lg:block w-20 h-1.5 bg-muted rounded-xs overflow-hidden">
-				<span className="block h-full bg-success" style={{ width: `${percent * 100}%` }} />
+				<span className="block h-full bg-brand" style={{ width: `${percent * 100}%` }} />
 			</span>
-			<span className={cn("w-14 text-[13px] text-right", named ? "text-success font-medium" : "text-muted-foreground")}>
+			<span className={cn("w-14 text-[13px] text-right", named ? "text-brand font-medium" : "text-muted-foreground")}>
 				{number(named)} / {number(rows.length)}
 			</span>
 		</span>
@@ -94,7 +92,8 @@ export function Rate({ rows }: { rows: Answer[] }) {
 }
 export const tableStyle =
 	"block border-b [&_td]:p-0 [&_td]:whitespace-normal [&_th]:px-0 [&_th]:h-auto [&_th]:whitespace-normal [&_tr]:w-full [&_td]:[overflow-wrap:anywhere]";
-export const rowStyle = "grid gap-4 items-center border-b px-3 py-3.5 text-sm hover:bg-muted/50 focus-visible:bg-muted";
+export const rowStyle =
+	"grid gap-4 items-center border-b px-3 py-3.5 text-sm hover:bg-muted/50 focus-visible:bg-muted transition-colors duration-100";
 export const columnStyle =
 	"grid gap-4 items-center bg-muted/50 text-xs font-medium text-muted-foreground px-3 py-2.5 border-y";
 export const subsection = "font-semibold tracking-tight text-base mb-3";

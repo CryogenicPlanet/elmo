@@ -27,6 +27,7 @@
 	--color-foreground: var(--foreground);
 	--font-sans: "Geist Sans", ui-sans-serif, system-ui, sans-serif;
 	--font-mono: "Geist Mono", ui-monospace, monospace;
+	--font-display: "Newsreader", Georgia, serif;
 	--font-titan-one: "Titan One", cursive;
 	--color-sidebar-ring: var(--sidebar-ring);
 	--color-sidebar-border: var(--sidebar-border);
@@ -208,6 +209,48 @@
 		--sidebar-accent-foreground: oklch(0.955 0 0);
 		--sidebar-border: oklch(1 0 0 / 11%);
 		--sidebar-ring: oklch(0.69 0.155 257);
+	}
+}
+
+@font-face {
+	font-family: "Newsreader";
+	font-style: normal;
+	font-weight: 200 800;
+	src: url("@fontsource-variable/newsreader/files/newsreader-latin-standard-normal.woff2") format("woff2");
+	font-display: swap;
+}
+
+@media screen {
+	:root:has(.project-workspace) {
+		--background: light-dark(#f6f5f2, #17151e);
+		--card: light-dark(#fdfcf9, #1d1b25);
+		--popover: light-dark(#fffefa, #25222e);
+		--foreground: light-dark(#26232c, #ece8e0);
+		--card-foreground: var(--foreground);
+		--popover-foreground: var(--foreground);
+		--primary: var(--foreground);
+		--primary-foreground: var(--card);
+		--muted-foreground: light-dark(#69656e, #b3adbc);
+		--muted: light-dark(#efedea, #2d2938);
+		--accent: var(--muted);
+		--secondary: var(--muted);
+		--border: light-dark(#e6e3df, #35313f);
+		--input: light-dark(#dbd7d3, #433e4c);
+		--brand: light-dark(#965508, #ffd166);
+		--ring: var(--brand);
+		--sidebar: var(--background);
+		--sidebar-ring: var(--ring);
+		--sidebar-border: var(--border);
+		--sidebar-foreground: var(--foreground);
+		--sidebar-accent: light-dark(#ebe8e3, #2c2836);
+	}
+
+	.project-workspace h1 {
+		@apply font-display font-medium text-[32px] leading-9 tracking-tight text-balance;
+	}
+
+	.project-workspace a:focus-visible {
+		@apply outline-2 outline-offset-2 outline-ring;
 	}
 }
 

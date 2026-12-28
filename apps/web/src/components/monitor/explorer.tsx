@@ -15,6 +15,7 @@ import {
 	ChevronRight,
 	ChevronUp,
 	Cpu,
+	Link2,
 	ListFilter,
 	Minus,
 	Pencil,
@@ -75,7 +76,7 @@ function Filters({ models }: { models?: string[] }) {
 		{ value: "gap", label: m.competitor_only() },
 	];
 	return (
-		<div className={cn("flex gap-2 flex-wrap mb-4", models && "max-sm:[&>[data-slot=input-group]]:basis-full")}>
+		<div className={cn("flex gap-2 flex-wrap", models && "mb-4 max-sm:[&>[data-slot=input-group]]:basis-full")}>
 			<SearchField label={models ? m.search_answers() : m.search_questions()} />
 			{models && (
 				<Select value={model ?? "all"} onValueChange={(v) => update({ model: v && v !== "all" ? v : undefined })}>
@@ -144,7 +145,20 @@ export function Questions() {
 					{m.edit_questions()}
 				</Link>
 			</Heading>
-			<Filters />
+			<div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
+				<Filters />
+				<div className="text-xs text-muted-foreground flex gap-5 items-center">
+					<span className="flex gap-1 items-center">
+						<Check className="size-4 text-brand" />
+						{m.named()}
+					</span>
+					<span className="flex gap-1 items-center">
+						<Minus className="size-4" />
+						{m.not_named()}
+					</span>
+					· {m.no_answer()}
+				</div>
+			</div>
 			<Table className={tableStyle}>
 				<TableHeader className="block">
 					<TableRow className={cn(columnStyle, grid, "hidden @4xl:grid")}>
@@ -196,7 +210,7 @@ export function Questions() {
 												{engineName(model).split(" ").at(-1)}
 											</span>
 											{a.named ? (
-												<Check className="size-5 bg-success/15 rounded-sm p-0.5 text-success" />
+												<Check className="size-5 bg-brand/15 rounded-sm p-0.5 text-brand" />
 											) : (
 												<Minus className="size-4 text-muted-foreground" />
 											)}
@@ -222,17 +236,6 @@ export function Questions() {
 				</TableBody>
 			</Table>
 			{!questions.length && <p className="py-6 text-sm">{m.no_results_found()}</p>}
-			<div className="mt-5 text-xs text-muted-foreground flex gap-5 items-center">
-				<span className="flex gap-1 items-center">
-					<Check className="size-4 text-success" />
-					{m.named()}
-				</span>
-				<span className="flex gap-1 items-center">
-					<Minus className="size-4" />
-					{m.not_named()}
-				</span>
-				· {m.no_answer()}
-			</div>
 		</>
 	);
 }
@@ -305,7 +308,7 @@ export function Answers() {
 						<TableRow key={a.id} className={cn(rowStyle, answerGrid, "relative focus-within:bg-muted @max-4xl:px-0")}>
 							<TableCell className="@max-4xl:col-span-2 flex @4xl:flex-col gap-1.5 items-center @4xl:items-start text-[13px]">
 								<Engine model={a.model} />
-								<span className="text-muted-foreground text-xs">{stamp(a.at)}</span>
+								<span className="text-muted-foreground font-mono text-[11px]">{stamp(a.at)}</span>
 							</TableCell>
 							<TableCell className="@max-4xl:col-span-2">
 								<Link
@@ -321,13 +324,16 @@ export function Answers() {
 							<TableCell>
 								<Mention row={a} />
 							</TableCell>
-							<TableCell className="@max-4xl:row-start-4 @max-4xl:col-span-2 text-[13px] text-muted-foreground">
-								{a.rivals.slice(0, 2).join(", ") || "–"}
+							<TableCell className="@max-4xl:row-start-4 @max-4xl:col-span-2 @max-4xl:empty:hidden text-[13px] text-muted-foreground">
+								{a.rivals.slice(0, 2).join(", ")}
 								{a.rivals.length > 2 && ` +${number(a.rivals.length - 2)}`}
 							</TableCell>
 							<TableCell className="text-muted-foreground text-[13px]">
-								<span className="tabular-nums">{number(a.sources.length)}</span>{" "}
-								<span className="@4xl:hidden">{m.sources()}</span>
+								<span className="inline-flex items-center gap-1.5 tabular-nums">
+									<Link2 className="size-3.5 @4xl:hidden" />
+									<span className="sr-only">{m.sources()} </span>
+									{number(a.sources.length)}
+								</span>
 							</TableCell>
 							<TableCell className="hidden @4xl:block">
 								<ChevronRight className="size-4 text-muted-foreground" />
@@ -389,7 +395,7 @@ function Mention({ row }: { row: Answer }) {
 		<span
 			className={cn(
 				"inline-flex items-center gap-1.5 text-[13px]",
-				row.named ? "text-success font-medium" : "text-muted-foreground",
+				row.named ? "text-brand font-medium" : "text-muted-foreground",
 			)}
 		>
 			{row.named ? <Check className="size-4" /> : <Minus className="size-4" />}
@@ -423,7 +429,7 @@ function Detail({ row, question, project }: { row: Answer; question: string; pro
 			<div className="px-5 pt-5">
 				<div className="flex gap-3 items-center text-sm">
 					<Engine model={row.model} />
-					<span className="text-muted-foreground text-xs">{stamp(row.at)}</span>
+					<span className="text-muted-foreground font-mono text-[11px]">{stamp(row.at)}</span>
 				</div>
 				<SheetTitle className="text-lg mt-3 [overflow-wrap:anywhere]">{question}</SheetTitle>
 				<div className="flex flex-wrap gap-3 text-sm mt-3">

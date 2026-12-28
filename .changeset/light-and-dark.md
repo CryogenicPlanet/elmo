@@ -1,5 +1,6 @@
 ---
 "@workspace/web": patch
+"@workspace/ui": patch
 ---
 
-Add a dark theme and a cleaner, denser dashboard design.
+Compare projects, inspect answers and sources in light or dark mode, and track competitors without a website.

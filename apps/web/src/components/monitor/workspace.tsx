@@ -15,7 +15,7 @@ import {
 } from "@workspace/ui/components/sidebar";
 import { cn } from "@workspace/ui/lib/utils";
 import { MotionConfig, motion } from "framer-motion";
-import { AudioLines, LayoutGrid, Plus, Settings2 } from "lucide-react";
+import { LayoutGrid, Plus, Settings2 } from "lucide-react";
 import type { CSSProperties } from "react";
 import { CommandPalette } from "@/components/command-palette";
 import { SiteIcon } from "@/components/site-icon";
@@ -43,9 +43,25 @@ function Projects({ scope }: { scope: ShellScope }) {
 				<Link
 					to="/app"
 					onClick={close}
-					className="flex items-center gap-2 px-2 py-2 text-lg font-semibold tracking-tight"
+					className="flex items-center gap-2 px-2 py-2 text-[26px] leading-none font-display font-medium tracking-tight"
 				>
-					<AudioLines className="size-6 text-success" strokeWidth={2.5} />
+					<svg
+						viewBox="0 0 17 11"
+						className="w-8 -mt-1"
+						fill="currentColor"
+						aria-hidden="true"
+						shapeRendering="crispEdges"
+					>
+						<path
+							d="M0 5h2V4h1V3h2V2h7v1h2v1h1v1h2v1h-2v1h-1v1h-2v1H5V8H3V7H2V6H0zM3 5v1h1v1h2v1h5V7h2V6h1V5h-1V4h-2V3H6v1H4v1z"
+							fillRule="evenodd"
+						/>
+						<path
+							className="text-brand"
+							d="M7 3h3v1h1v3h-1v1H7V7H6V4h1zM8 4H7v1h1zM8 0h1v1H8zM8 10h1v1H8zM3 1h1v1H3zM13 1h1v1h-1z"
+							fillRule="evenodd"
+						/>
+					</svg>
 					{m.elmo()}
 				</Link>
 			</SidebarHeader>
@@ -57,7 +73,7 @@ function Projects({ scope }: { scope: ShellScope }) {
 				</Link>
 				{data.map((org) => (
 					<div key={org.id} className="space-y-0.5 mt-5">
-						<div className="flex justify-between items-center h-8 pl-2.5 font-mono uppercase tracking-wide text-[11px] font-medium text-muted-foreground">
+						<div className="flex justify-between items-center h-8 pl-2.5 font-mono text-xs font-medium text-muted-foreground">
 							{data.length > 1 ? org.name : m.projects()}
 							{org.brandCreation.kind === "allowed" && (
 								<Link
@@ -109,7 +125,7 @@ export function Workspace({ scope }: { scope: ShellScope }) {
 	const editing = settings.some((s) => s.to === path);
 	return (
 		<MotionConfig reducedMotion="user">
-			<SidebarProvider style={{ "--sidebar-width": "14rem" } as CSSProperties}>
+			<SidebarProvider className="project-workspace" style={{ "--sidebar-width": "14rem" } as CSSProperties}>
 				<Projects scope={scope} />
 				<SidebarInset className="min-w-0 overflow-clip bg-card">
 					<header className="flex items-center h-14 gap-3 border-b px-4 md:px-6">
@@ -140,7 +156,7 @@ export function Workspace({ scope }: { scope: ShellScope }) {
 														<motion.span
 															layoutId="active-view"
 															transition={{ duration: 0.16, ease: "easeOut" }}
-															className="absolute -bottom-0.5 h-0.5 inset-x-0 bg-foreground"
+															className="absolute -bottom-0.5 h-0.5 inset-x-0 bg-brand"
 														/>
 													)}
 												</Link>
@@ -183,7 +199,7 @@ export function Workspace({ scope }: { scope: ShellScope }) {
 									className={cn(
 										"text-[13px] py-3 border-b-2 text-muted-foreground hover:text-foreground",
 										path?.replace(/\/$/, "") === v.to
-											? "text-foreground border-foreground font-medium"
+											? "text-foreground border-brand font-medium"
 											: "border-transparent",
 									)}
 								>

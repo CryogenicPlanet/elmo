@@ -54,14 +54,17 @@ function Summary({ project }: { project?: string }) {
 	);
 	const gaps = projects
 		.flatMap(({ brand, params, prompts, rows }) =>
-			prompts.flatMap((q) => {
-				const results = rows.filter((a) => a.question === q.id);
-				const rivals = rankRivals(results);
-				if (!rivals.length || results.some((a) => a.named)) return [];
-				return [{ q, brand, params, rivals, count: results.filter((a) => a.rivals.length).length }];
-			}),
+			prompts
+				.flatMap((q) => {
+					const results = rows.filter((a) => a.question === q.id);
+					const rivals = rankRivals(results);
+					if (!rivals.length || results.some((a) => a.named)) return [];
+					return [{ q, brand, params, rivals, count: results.filter((a) => a.rivals.length).length }];
+				})
+				.sort((a, b) => b.count - a.count)
+				.map((gap, rank) => ({ ...gap, rank })),
 		)
-		.sort((a, b) => b.count - a.count);
+		.sort((a, b) => b.count - a.count || a.rank - b.rank);
 	const current = project ? projects[0] : undefined;
 	return (
 		<>
@@ -102,7 +105,7 @@ function Summary({ project }: { project?: string }) {
 										{top?.[0] ?? "–"}{" "}
 										<span className="ml-2 text-muted-foreground tabular-nums">{top && number(top[1])}</span>
 									</TableCell>
-									<TableCell className="hidden @3xl:block text-[13px] text-muted-foreground">
+									<TableCell className="hidden @3xl:block font-mono text-xs text-muted-foreground">
 										{rows[0] ? stamp(rows[0].at) : m.no_answer()}
 									</TableCell>
 									<TableCell className="hidden @3xl:block">
@@ -115,8 +118,9 @@ function Summary({ project }: { project?: string }) {
 				</>
 			)}
 			<div className="mt-10 flex items-center justify-between">
-				<h2 className="text-lg font-semibold tracking-tight">
-					{m.gap_title()} <span className="text-muted-foreground ml-1 font-normal text-sm">{number(gaps.length)}</span>
+				<h2 className="text-[22px] font-display font-medium tracking-tight">
+					{m.gap_title()}{" "}
+					<span className="text-muted-foreground ml-1 font-mono font-normal text-xs">{number(gaps.length)}</span>
 				</h2>
 				{current && (
 					<Link to={questionsPath} params={current.params} className="flex items-center gap-1 text-sm">
@@ -124,7 +128,7 @@ function Summary({ project }: { project?: string }) {
 					</Link>
 				)}
 			</div>
-			<p className="text-sm text-muted-foreground mt-1 mb-4">{m.question_gaps()}</p>
+			<p className="text-[13px] text-muted-foreground mb-4 text-pretty">{m.question_gaps()}</p>
 			{gaps.length === 0 && <p className="text-sm">{m.no_gaps()}</p>}
 			{gaps.slice(0, all ? undefined : 6).map(({ brand, params, q, rivals }) => (
 				<Link

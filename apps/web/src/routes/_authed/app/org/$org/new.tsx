@@ -62,6 +62,11 @@ function ProjectForm({
 	);
 }
 
+function createLabel(local: boolean, loading: boolean) {
+	if (loading) return m.creating();
+	return local ? m.create_project() : m.create_brand();
+}
+
 function NewBrandPage() {
 	const local = useDeploymentMode() === "local";
 	const { organizationId, organizationName, blocked } = Route.useLoaderData();
@@ -162,7 +167,7 @@ function NewBrandPage() {
 					error={error}
 					onBack={() => setStep("details")}
 					onSubmit={() => createBrand(details.brandName, details.website, [...selected])}
-					submitLabel={isLoading ? m.creating() : local ? m.create_project() : m.create_brand()}
+					submitLabel={createLabel(local, isLoading)}
 				/>
 			</ProjectForm>
 		);
@@ -207,7 +212,7 @@ function NewBrandPage() {
 					</p>
 				)}
 
-				<Button type="submit" className="w-full" disabled={isLoading}>
+				<Button type="submit" className={local ? "px-5" : "w-full"} disabled={isLoading}>
 					{isLoading ? m.creating() : m.continue_action()}
 				</Button>
 			</form>
