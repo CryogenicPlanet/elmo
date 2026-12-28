@@ -2,8 +2,9 @@
 Description=AEO: Postgres
 
 [Service]
-Type=notify
+Type=exec
 ExecStart=%h/aeo/pg/bin/postgres -D %h/aeo/data
+ExecStartPost=/bin/bash -c 'until %h/aeo/pg/bin/pg_isready -q -h 127.0.0.1 -p 5433; do sleep 0.2; done'
 ExecReload=/bin/kill -HUP $MAINPID
 KillMode=mixed
 KillSignal=SIGINT
