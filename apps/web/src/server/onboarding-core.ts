@@ -19,6 +19,7 @@ import { computeSystemTags, sanitizeUserTags } from "@workspace/lib/tag-utils";
 import { count, desc, eq, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { aliasesInputSchema } from "@/lib/api/schemas/aliases";
+import { untrackedCompetitors } from "@/lib/competitor-input";
 import { createMultiplePromptJobSchedulers } from "@/lib/job-scheduler";
 import { detectorFor, type PromptLanguageDetector } from "@/server/prompt-language";
 
@@ -228,20 +229,11 @@ async function insertCompetitors(args: {
 	const existing = await conn.query.competitors.findMany({
 		where: eq(competitors.brandId, args.brandId),
 	});
-	const existingDomains = new Set(existing.flatMap((c) => c.domains));
-
-	const toInsert: Array<{ brandId: string; name: string; domains: string[]; aliases: string[] }> = [];
-	for (const c of args.source) {
-		const cleaned = dedupeDomains(c.domains).filter((d) => d !== args.websiteHost);
-		if (cleaned.length === 0) continue;
-		if (cleaned.some((d) => existingDomains.has(d))) continue;
-		toInsert.push({
-			brandId: args.brandId,
-			name: c.name.trim(),
-			domains: cleaned,
-			aliases: dedupeAliases(c.aliases),
-		});
-	}
+	const toInsert = untrackedCompetitors(args.source, existing, args.websiteHost).map((c) => ({
+		...c,
+		brandId: args.brandId,
+		aliases: dedupeAliases(c.aliases),
+	}));
 	if (toInsert.length === 0) return 0;
 
 	await assertCompetitorCap(args.brandId, toInsert.length, conn);

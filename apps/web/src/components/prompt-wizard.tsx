@@ -24,6 +24,7 @@ import { citationKeys } from "@/hooks/use-citations";
 import { dashboardKeys } from "@/hooks/use-dashboard-summary";
 import { usePolledBrandJob } from "@/hooks/use-polled-brand-job";
 import { promptsSummaryKeys } from "@/hooks/use-prompts-summary";
+import { saveableCompetitors } from "@/lib/competitor-input";
 import { trackEvent } from "@/lib/posthog";
 import { useWriteErrorMessage } from "@/lib/write-errors";
 import { m } from "@/paraglide/messages";
@@ -190,13 +191,7 @@ export default function PromptWizard({ onComplete }: PromptWizardProps) {
 		setSubmitError(null);
 		setIsSaving(true);
 		try {
-			const competitorsPayload = data.competitors
-				.filter((c) => c.name.trim() && c.domains.some((d) => d.trim()))
-				.map((c) => ({
-					name: c.name.trim(),
-					domains: c.domains.filter((d) => d.trim()),
-					aliases: c.aliases,
-				}));
+			const competitorsPayload = saveableCompetitors(data.competitors);
 
 			const promptsPayload = data.prompts
 				.filter((p) => p.enabled && p.value.trim())

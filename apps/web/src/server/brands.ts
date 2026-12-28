@@ -380,7 +380,7 @@ export const updateCompetitors = createServerFn({ method: "POST" })
 			competitors: z.array(
 				z.object({
 					name: z.string(),
-					domains: z.array(z.string()).min(1),
+					domains: z.array(z.string()),
 					aliases: aliasesInputSchema.optional().default([]),
 				}),
 			),
