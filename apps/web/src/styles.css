@@ -63,16 +63,15 @@
 	--color-danger: var(--danger);
 	--color-highlight: var(--highlight);
 
-	/* Square corners throughout; `rounded-full` still makes a dot a dot. */
-	--radius: 0;
-	--radius-xs: 0;
-	--radius-sm: 0;
-	--radius-md: 0;
-	--radius-lg: 0;
-	--radius-xl: 0;
-	--radius-2xl: 0;
-	--radius-3xl: 0;
-	--radius-4xl: 0;
+	--radius: 0.5rem;
+	--radius-xs: 2px;
+	--radius-sm: 4px;
+	--radius-md: 6px;
+	--radius-lg: 8px;
+	--radius-xl: 10px;
+	--radius-2xl: 12px;
+	--radius-3xl: 14px;
+	--radius-4xl: 16px;
 
 	/* Surfaces are told apart by a hairline; only what floats above the page casts a shadow. */
 	--shadow-2xs: 0 0 #0000;
@@ -151,6 +150,9 @@
 	--destructive: oklch(0.577 0.215 27.325);
 	--border: oklch(0.915 0 0);
 	--input: oklch(0.885 0 0);
+	--chart-1: oklch(0.48 0.15 304);
+	--chart-2: oklch(0.46 0.11 225);
+	--chart-3: oklch(0.48 0.15 12);
 	--brand: oklch(0.546 0.245 262.881);
 	--ring: oklch(0.546 0.245 262.881);
 	--success: oklch(0.52 0.125 160);
@@ -188,6 +190,9 @@
 		--destructive: oklch(0.7 0.18 22);
 		--border: oklch(1 0 0 / 11%);
 		--input: oklch(1 0 0 / 16%);
+		--chart-1: oklch(0.8 0.12 304);
+		--chart-2: oklch(0.78 0.12 225);
+		--chart-3: oklch(0.78 0.13 12);
 		--brand: oklch(0.69 0.155 257);
 		--ring: oklch(0.69 0.155 257);
 		--success: oklch(0.77 0.14 162);

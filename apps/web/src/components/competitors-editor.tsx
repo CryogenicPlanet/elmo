@@ -20,6 +20,7 @@ import { useCallback } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { RichMessage } from "@/components/rich-message";
 import { SiteIcon } from "@/components/site-icon";
+import { saveableCompetitors } from "@/lib/competitor-input";
 import { m } from "@/paraglide/messages";
 
 export interface CompetitorEntry {
@@ -62,30 +63,33 @@ export function CompetitorsEditor({ competitors, onChange, disabled }: Competito
 		onChange([...competitors, newCompetitorEntry()]);
 	};
 
-	const validCount = competitors.filter((c) => c.name.trim() && c.domains.some((d) => d.trim())).length;
+	const validCount = saveableCompetitors(competitors).length;
 
 	return (
 		<div className="space-y-4">
 			{competitors.length > 0 && (
-				<div className="divide-y border bg-card">
+				<div className="divide-y border-y">
 					{competitors.map((competitor, index) => (
 						<div key={competitor._key}>
 							<div className="flex items-center gap-3 px-3 py-2">
-								<SiteIcon domain={competitor.domains.find(Boolean)} size="md" />
+								<SiteIcon name={competitor.name} domain={competitor.domains.find(Boolean)} size="md" />
 								<div className="flex-1 min-w-0">
 									{competitor.name ? (
-										<span className="text-sm font-medium">{competitor.name}</span>
+										<span className="text-sm font-medium break-words">{competitor.name}</span>
 									) : (
 										<span className="text-sm text-muted-foreground italic">{m.unnamed_competitor()}</span>
 									)}
 									{competitor.domains.some(Boolean) && (
-										<span className="text-xs text-muted-foreground ml-2">{competitor.domains.filter(Boolean)[0]}</span>
+										<span className="text-xs text-muted-foreground block sm:inline sm:ml-2 break-all">
+											{competitor.domains.filter(Boolean)[0]}
+										</span>
 									)}
 								</div>
 								<Button
 									type="button"
 									variant="ghost"
 									size="sm"
+									aria-label={m.edit()}
 									onClick={() => update(competitor._key, { expanded: !competitor.expanded })}
 									className="p-1.5 h-auto cursor-pointer shrink-0"
 									disabled={disabled}
@@ -96,6 +100,7 @@ export function CompetitorsEditor({ competitors, onChange, disabled }: Competito
 									type="button"
 									variant="ghost"
 									size="sm"
+									aria-label={m.remove_competitor()}
 									onClick={() => remove(index)}
 									className="p-1.5 h-auto cursor-pointer shrink-0 text-muted-foreground hover:text-destructive"
 									disabled={disabled}

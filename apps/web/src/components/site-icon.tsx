@@ -4,7 +4,6 @@
  * Decorative by design — every surface renders the name alongside it, so the
  * mark carries no information a screen reader would otherwise miss.
  */
-import { IconWorld } from "@tabler/icons-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@workspace/ui/components/avatar";
 import { cn } from "@workspace/ui/lib/utils";
 import { useState } from "react";
@@ -27,8 +26,12 @@ const SIZES: Record<SiteIconSize, string> = {
  */
 const REQUESTED_SIZE = 64;
 
-/** Share of the box the fallback glyph fills, so it reads at every size. */
-const GLYPH_SCALE = "size-[75%]";
+const LETTER_SIZES: Record<SiteIconSize, string> = {
+	xs: "text-[9px]",
+	sm: "text-[10px]",
+	md: "text-xs",
+	lg: "text-sm",
+};
 
 function readIsLightMark(image: HTMLImageElement): boolean {
 	const canvas = document.createElement("canvas");
@@ -46,11 +49,14 @@ function readIsLightMark(image: HTMLImageElement): boolean {
 
 export function SiteIcon({
 	domain,
+	name,
 	size = "sm",
 	className,
 }: {
-	/** Domain or website URL. Without one, the mark is the fallback glyph. */
+	/** Domain or website URL. Without one, the mark is a letter. */
 	domain?: string | null;
+	/** What the letter stands for when the site has no icon; the domain otherwise. */
+	name?: string;
 	size?: SiteIconSize;
 	className?: string;
 }) {
@@ -72,13 +78,12 @@ export function SiteIcon({
 		if (await isPlaceholderIcon(image)) setMissingSrc(src);
 	};
 
-	// Square-ish rather than circular: these are site icons, not people. Keyed so
-	// that dropping a placeholder resets the loaded state the fallback waits on.
+	// Keyed so that dropping a placeholder resets the loaded state the fallback waits on.
 	return (
 		<Avatar
-			key={showImage ? "image" : "glyph"}
+			key={showImage ? "image" : "letter"}
 			aria-hidden="true"
-			className={cn("shrink-0 rounded-[0.25rem]", box, className)}
+			className={cn("shrink-0 rounded-sm", box, className)}
 		>
 			{showImage && src && (
 				<AvatarImage
@@ -89,11 +94,24 @@ export function SiteIcon({
 					className={cn("rounded-[inherit] object-contain", needsBackdrop && "bg-foreground")}
 				/>
 			)}
-			{/* Waiting out a request in flight beats flashing the glyph on every
+			{/* Waiting out a request in flight beats flashing a letter on every
 			    row of a table and then swapping it for an icon. Without a domain
 			    there's nothing to wait for, so those fall back at once. */}
-			<AvatarFallback delay={showImage ? 300 : 0} className="rounded-[inherit] bg-muted text-muted-foreground">
-				<IconWorld className={GLYPH_SCALE} />
+			<AvatarFallback
+				delay={showImage ? 300 : 0}
+				className={cn(
+					"rounded-[inherit] font-semibold leading-none",
+					[
+						"bg-chart-1/15 text-chart-1",
+						"bg-chart-2/15 text-chart-2",
+						"bg-chart-3/15 text-chart-3",
+						"bg-success/15 text-success",
+						"bg-warning/15 text-warning",
+					][(name || domain || "?").split("").reduce((n, c) => n + c.charCodeAt(0), 0) % 5],
+					LETTER_SIZES[size],
+				)}
+			>
+				{(name || domain?.replace(/^https?:\/\/(www\.)?/, "") || "?").charAt(0).toUpperCase()}
 			</AvatarFallback>
 		</Avatar>
 	);

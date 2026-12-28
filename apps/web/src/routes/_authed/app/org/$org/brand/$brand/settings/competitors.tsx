@@ -1,8 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Alert, AlertDescription, AlertTitle } from "@workspace/ui/components/alert";
-import { AlertTriangle } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { type CompetitorEntry, CompetitorsEditor } from "@/components/competitors-editor";
 import { UnsavedChangesBar } from "@/components/unsaved-changes-bar";
@@ -10,6 +8,7 @@ import { useBrandId } from "@/hooks/use-brand-id";
 import { useBrand, useCompetitors } from "@/hooks/use-brands";
 import { citationKeys } from "@/hooks/use-citations";
 import { dashboardKeys } from "@/hooks/use-dashboard-summary";
+import { saveableCompetitors } from "@/lib/competitor-input";
 import { pageHead } from "@/lib/route-head";
 import { useWriteErrorMessage } from "@/lib/write-errors";
 import { m } from "@/paraglide/messages";
@@ -21,22 +20,13 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/setting
 	component: CompetitorsSettingsPage,
 });
 
-function saveable(competitors: CompetitorEntry[]) {
-	return competitors
-		.filter((c) => c.name.trim() && c.domains.some((d) => d.trim()))
-		.map((c) => ({
-			name: c.name.trim(),
-			domains: c.domains.map((d) => d.trim()).filter(Boolean),
-			aliases: c.aliases.map((a) => a.trim()).filter(Boolean),
-		}));
-}
-
 function CompetitorsSettingsPage() {
 	const brandId = useBrandId();
 	const { data: brand, isLoading } = useBrand(brandId);
 	const {
 		data: existingCompetitors,
 		isLoading: competitorsLoading,
+		error: loadError,
 		refetch: refetchCompetitors,
 	} = useCompetitors(brandId);
 	const queryClient = useQueryClient();
@@ -47,7 +37,7 @@ function CompetitorsSettingsPage() {
 	const [competitors, setCompetitors] = useState<CompetitorEntry[]>([]);
 
 	const [seededFrom, setSeededFrom] = useState<unknown>(null);
-	if (!competitorsLoading && existingCompetitors !== seededFrom) {
+	if (!loadError && !competitorsLoading && existingCompetitors !== seededFrom) {
 		setSeededFrom(existingCompetitors);
 		setCompetitors(
 			existingCompetitors.map((c) => ({
@@ -60,17 +50,8 @@ function CompetitorsSettingsPage() {
 		);
 	}
 
-	const baseline = useMemo(
-		() =>
-			existingCompetitors.map((c) => ({
-				name: c.name,
-				domains: c.domains ?? [],
-				aliases: c.aliases || [],
-			})),
-		[existingCompetitors],
-	);
-	const pending = saveable(competitors);
-	const isDirty = JSON.stringify(pending) !== JSON.stringify(baseline);
+	const pending = saveableCompetitors(competitors);
+	const isDirty = JSON.stringify(pending) !== JSON.stringify(saveableCompetitors(existingCompetitors));
 
 	if (isLoading || competitorsLoading) {
 		return (
@@ -81,6 +62,7 @@ function CompetitorsSettingsPage() {
 		);
 	}
 
+	if (loadError) return <p role="alert">{m.failed_to_load_competitors()}</p>;
 	if (!brand) {
 		return (
 			<div className="space-y-6">
@@ -96,6 +78,7 @@ function CompetitorsSettingsPage() {
 		try {
 			await updateCompetitors({ data: { brandId: brand.id, competitors: pending } });
 
+			queryClient.invalidateQueries({ queryKey: ["monitor"] });
 			queryClient.invalidateQueries({ queryKey: citationKeys.all });
 			queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
 			await refetchCompetitors();
@@ -110,14 +93,8 @@ function CompetitorsSettingsPage() {
 		<div className="max-w-2xl space-y-6">
 			<div>
 				<h1 className="text-xl font-semibold tracking-tight">{m.competitors()}</h1>
-				<p className="text-muted-foreground text-sm">{m.manage_your_competitive_landscape()}</p>
+				<p className="text-muted-foreground text-sm">{m.competitor_delay()}</p>
 			</div>
-
-			<Alert variant="default" className="border-warning/30 bg-warning/10 text-warning">
-				<AlertTriangle className="h-4 w-4 text-warning" />
-				<AlertTitle>{m.warning()}</AlertTitle>
-				<AlertDescription className="text-warning">{m.competitor_updates_take_a_few_minutes()}</AlertDescription>
-			</Alert>
 
 			<CompetitorsEditor competitors={competitors} onChange={setCompetitors} disabled={isSaving} />
 

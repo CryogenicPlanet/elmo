@@ -76,8 +76,7 @@ export const LightMarks: Story = {
 
 /**
  * The three ways an icon can be absent, side by side: no domain set, a domain
- * the favicon service has no icon for, and a domain that doesn't resolve. All
- * three should land on the same glyph.
+ * the favicon service has no icon for, and a domain that doesn't resolve. Each falls back to a letter.
  */
 export const MissingIcons: Story = {
 	args: { domain: null, size: "lg" },
@@ -99,9 +98,9 @@ export const MissingIcons: Story = {
 };
 
 /** A competitor with no domain yet still gets a mark. */
-export const FallsBackToGlyph: Story = {
-	args: { domain: null, size: "lg" },
+export const FallsBackToInitial: Story = {
+	args: { domain: null, name: "Acme", size: "lg" },
 	play: async ({ canvasElement }) => {
-		await waitFor(() => expect(canvasElement.querySelector("svg")).toBeVisible());
+		await waitFor(() => expect(canvasElement).toHaveTextContent("A"));
 	},
 };

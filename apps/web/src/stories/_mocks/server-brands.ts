@@ -1,3 +1,5 @@
+import { fn } from "storybook/test";
+
 /**
  * Mock for @/server/brands used in Storybook stories. Provides stubs for
  * every server function exported by the real module so the route tree can
@@ -50,7 +52,7 @@ export const updateBrandFn = async (_args: { data: unknown }) => ({ success: tru
 
 export const getCompetitors = async (_args: { data: unknown }) => [];
 
-export const updateCompetitors = async (_args: { data: unknown }) => ({ success: true });
+export const updateCompetitors = fn(async (_args: { data: unknown }) => ({ success: true }));
 
 export const addDomainToBrandFn = async (_args: { data: unknown }) => ({ success: true });
 

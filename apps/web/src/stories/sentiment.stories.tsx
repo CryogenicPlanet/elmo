@@ -83,7 +83,11 @@ export const SortByModel: Story = {
 		const header = await within(canvasElement).findByRole("button", { name: `Sort by ${getModelMeta(model).label}` });
 		const table = header.closest("table") as HTMLTableElement;
 		const column = Array.from(table.tHead?.rows[0].cells ?? [], (cell) => cell.textContent?.trim()).indexOf("Company");
-		const companies = () => Array.from(table.tBodies[0].rows, (row) => row.cells[column].textContent?.trim());
+		const companies = () =>
+			Array.from(
+				table.tBodies[0].rows,
+				(row) => mockLandscape.companies.find((c) => within(row.cells[column]).queryByText(c.name))?.name,
+			);
 		const bestFirst = [...mockLandscape.companies]
 			.sort((a, b) => b.byModel[model].sentiment - a.byModel[model].sentiment)
 			.map((c) => c.name);
