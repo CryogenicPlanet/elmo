@@ -82,6 +82,16 @@ describe("reading a CLI's output", () => {
 		expect(() => readAntigravityEvents(events.slice(0, -1), "m")).toThrow("without a result");
 	});
 
+	it("fails a run that could have read the account's own tools", () => {
+		const step = (item: object) => [{ type: "item.completed", item }, ...codexEvents];
+		const connected = step({ type: "mcp_tool_call", server: "codex_apps", tool: "notes.search" });
+		expect(() => readCodexEvents(connected, "m")).toThrow("mcp_tool_call codex_apps notes.search");
+		expect(() => readCodexEvents(step({ type: "something_new" }), "m")).toThrow("something_new");
+		expect(readCodexEvents(step({ type: "tool_call", tool: "exec" }), "m").answer).toContain("Zen");
+		const init = { subtype: "init", mcp_servers: [{ name: "claude.ai Gmail" }] };
+		expect(() => readMessagesStream([init, ...claudeEvents], "sonnet")).toThrow("connected tools");
+	});
+
 	it("keeps parentheses that belong to a link", () => {
 		const answer = "[Arc](https://en.wikipedia.org/wiki/Arc_(web_browser)) (see https://arc.net).";
 		const { citations } = extractRun({ answer, retrieved: [] }, "codex");

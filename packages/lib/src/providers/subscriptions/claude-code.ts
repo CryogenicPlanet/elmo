@@ -30,6 +30,8 @@ export function readMessagesStream(events: Record<string, any>[], fallbackModel:
 	if (!result) throw new Error("the CLI ended without a result");
 	if (result.is_error || result.subtype !== "success")
 		throw new Error(String(result.result ?? result.errors?.join("; ") ?? result.subtype).slice(0, 500));
+	const init = events.find((event) => event.subtype === "init");
+	if (init?.mcp_servers?.length) throw new Error("the answer could use the account's connected tools");
 	const blocks = events
 		.filter((event) => event.type === "assistant")
 		.flatMap((event): any[] => (Array.isArray(event.message?.content) ? event.message.content : []));
@@ -47,7 +49,7 @@ export function readMessagesStream(events: Record<string, any>[], fallbackModel:
 		answer: result.result,
 		retrieved: [...toolResults, ...serverResults],
 		queries: searches.map((search) => search.input?.query),
-		model: events.find((event) => event.subtype === "init")?.model ?? fallbackModel,
+		model: init?.model ?? fallbackModel,
 	};
 }
 

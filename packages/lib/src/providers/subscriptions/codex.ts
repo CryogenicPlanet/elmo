@@ -12,6 +12,12 @@ const QUOTA_MAX_AGE_MS = 10 * 60_000;
 /** Replaces Codex's coding-agent instructions, which would shape the answer. */
 const INSTRUCTIONS = "You are ChatGPT, a helpful assistant.";
 const INSTRUCTIONS_FILE = "instructions.md";
+/** These bring in what the account has connected on chatgpt.com, such as its mail and private tools, and an empty home doesn't stop them. */
+const ACCOUNT_FEATURES = ["apps", "plugins", "remote_plugin"];
+/** `exec` is how the model reaches web search. Anything else may have told it who is asking. */
+const isPublicStep = (item: Record<string, any>) =>
+	["agent_message", "reasoning", "web_search", "error"].includes(item?.type) ||
+	(item?.type === "tool_call" && item.tool === "exec");
 
 const gate = createGate(ENGINE);
 
@@ -59,6 +65,11 @@ export function readCodexEvents(events: Record<string, any>[], model: string) {
 	if (failed && !events.some((event) => event.type === "turn.completed"))
 		throw new Error(String(failed.error?.message ?? failed.message ?? "the turn failed").slice(0, 500));
 	const items = events.filter((event) => event.type === "item.completed").map((event) => event.item);
+	const unexpected = items.find((item) => !isPublicStep(item));
+	if (unexpected) {
+		const { type, server, tool } = unexpected;
+		throw new Error(`the answer used more than web search: ${[type, server, tool].filter(Boolean).join(" ")}`);
+	}
 	const messages = items.filter((item) => item?.type === "agent_message" && item.phase !== "commentary");
 	const searches = items.filter((item) => item?.type === "web_search");
 	return {
@@ -91,6 +102,7 @@ export const codex: Provider = {
 			approval_policy: "never",
 			"features.memories": false,
 			"features.shell_tool": false,
+			"skills.bundled.enabled": false,
 		};
 		return gate.run(async () => {
 			const { stdout, stderr, code } = await runEngine({
@@ -103,6 +115,7 @@ export const codex: Provider = {
 					"--ignore-user-config",
 					"--ignore-rules",
 					"--skip-git-repo-check",
+					...ACCOUNT_FEATURES.flatMap((feature) => ["--disable", feature]),
 					...["--sandbox", "read-only", "--model", model],
 					...["--web-search", options?.webSearch ? "live" : "disabled"],
 					...Object.entries(settings).flatMap(([key, value]) => ["-c", `${key}=${JSON.stringify(value)}`]),
