@@ -42,7 +42,10 @@ const codexEvents = [
 			results: [{ type: "text_result", title: "Zen", url: "https://zen-browser.app/" }],
 		},
 	},
-	{ type: "item.completed", item: { type: "agent_message", text: "Zen: https://zen-browser.app/.", phase: "final_answer" } },
+	{
+		type: "item.completed",
+		item: { type: "agent_message", text: "Zen: https://zen-browser.app/.", phase: "final_answer" },
+	},
 	{ type: "turn.completed" },
 ];
 
@@ -67,10 +70,7 @@ describe("reading a CLI's output", () => {
 	it("keeps parentheses that belong to a link", () => {
 		const answer = "[Arc](https://en.wikipedia.org/wiki/Arc_(web_browser)) (see https://arc.net).";
 		const { citations } = extractRun({ answer, retrieved: [] }, "codex");
-		expect(citations.map((c) => c.url)).toEqual([
-			"https://en.wikipedia.org/wiki/Arc_(web_browser)",
-			"https://arc.net",
-		]);
+		expect(citations.map((c) => c.url)).toEqual(["https://en.wikipedia.org/wiki/Arc_(web_browser)", "https://arc.net"]);
 	});
 
 	it("fails a run with no answer instead of storing an empty one", () => {

@@ -11,9 +11,7 @@ export function configureMentionAnalyzer(
 ): MentionAnalyzer {
 	const judge = process.env.MENTION_JUDGE?.trim();
 	if (judge && judge !== "luna") throw new Error(`MENTION_JUDGE must be "luna" or unset, got "${judge}"`);
-	current = judge
-		? lunaAnalyzer(() => getCredential("OPENAI_API_KEY"))
-		: createMentionAnalyzer(apiKey, openRouterKey);
+	current = judge ? lunaAnalyzer(() => getCredential("OPENAI_API_KEY")) : createMentionAnalyzer(apiKey, openRouterKey);
 	return current;
 }
 

@@ -29,7 +29,7 @@ async function readQuota(): Promise<QuotaWindow[]> {
 		{ method: "initialized" },
 		{ id: 2, method: "account/rateLimits/read" },
 	];
-	const script = '(cat; sleep 8) | timeout 10 codex app-server | grep -m1 \'"id":2\'';
+	const script = "(cat; sleep 8) | timeout 10 codex app-server | grep -m1 '\"id\":2'";
 	const { stdout } = await runEngine({
 		engine: ENGINE,
 		command: "bash",

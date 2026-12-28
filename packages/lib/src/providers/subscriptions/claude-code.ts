@@ -24,7 +24,7 @@ export function claudeQuota(events: Record<string, any>[]): QuotaWindow[] {
 
 /** Reads the Messages-shaped event stream that Claude Code and Grok's CLI both write. */
 export function readMessagesStream(events: Record<string, any>[], fallbackModel: string) {
-	const result = events.findLast((event) => event.type === "result");
+	const result = events.filter((event) => event.type === "result").at(-1);
 	if (!result) throw new Error("the CLI ended without a result");
 	if (result.is_error || result.subtype !== "success")
 		throw new Error(String(result.result ?? result.errors?.join("; ") ?? result.subtype).slice(0, 500));
@@ -51,7 +51,12 @@ export function readMessagesStream(events: Record<string, any>[], fallbackModel:
 
 async function ask(
 	prompt: string,
-	{ model, webSearch, timeoutMs, extra = [] }: { model: string; webSearch: boolean; timeoutMs: number; extra?: string[] },
+	{
+		model,
+		webSearch,
+		timeoutMs,
+		extra = [],
+	}: { model: string; webSearch: boolean; timeoutMs: number; extra?: string[] },
 ) {
 	const tokenFile = engineFile(ENGINE, TOKEN_FILE);
 	if (!tokenFile) throw new Error("SUBSCRIPTION_ENGINES_DIR is not set");

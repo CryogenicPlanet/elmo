@@ -260,8 +260,7 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 		name: "SUBSCRIPTION_CONCURRENCY",
 		scope: "server",
 		requiredBy: "optional",
-		description:
-			"How many calls each subscription provider makes at once. Defaults to 2.",
+		description: "How many calls each subscription provider makes at once. Defaults to 2.",
 	},
 	{
 		name: "SUBSCRIPTION_MAX_USAGE_PERCENT",
