@@ -69,7 +69,13 @@ export function runEngine({ engine, command, args, stdin, env, timeoutMs }: Engi
 	return new Promise((resolve, reject) => {
 		const child = spawn("bwrap", [...sandboxArgs(dir, engine), command, ...args], {
 			// Not the worker's own environment, which holds the database URL and API keys.
-			env: { HOME: SANDBOX_HOME, PATH: "/engine-bin:/usr/bin", LANG: "C.UTF-8", TZ: "UTC", ...env },
+			env: {
+				HOME: SANDBOX_HOME,
+				PATH: "/engine-bin:/usr/bin",
+				LANG: "C.UTF-8",
+				TZ: "UTC",
+				...env,
+			} as unknown as NodeJS.ProcessEnv,
 			stdio: ["pipe", "pipe", "pipe"],
 		});
 		const output = { stdout: [] as Buffer[], stderr: [] as Buffer[] };

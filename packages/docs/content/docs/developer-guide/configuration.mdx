@@ -91,6 +91,7 @@ Elmo uses [Jev](https://typesafe.ai) from TypeSafe to read each answer. Jev deci
 |----------|-------------|---------|
 | `TYPESAFE_API_KEY` | TypeSafe API key for Jev. When set, Elmo calls TypeSafe directly, even if `OPENROUTER_API_KEY` is set too. | — |
 | `OPENROUTER_API_KEY` | Without `TYPESAFE_API_KEY`, Elmo calls Jev through OpenRouter with this key. | — |
+| `MENTION_JUDGE` | Set to `luna` to judge with GPT-6 Luna through OpenAI's [Decisions API](https://developers.openai.com/api/docs/guides/decisions) instead of Jev. It needs `OPENAI_API_KEY`, and no key for Jev. | — |
 | `REPROCESS_DAYS` | How far back reprocessing (re-extracting and re-judging history) goes, in days, or `all` | `90` |
 
 `elmo init` asks which one to use, offering the OpenRouter key you entered for onboarding if there is one. If you add an OpenRouter key just for Jev, it also pins `ONBOARDING_LLM_TARGET` to the provider you chose for onboarding, which OpenRouter would otherwise take over from Anthropic or Mistral. `elmo upgrade` asks the same before it stops anything when `.env` has neither key, or only an OpenRouter key on a deployment from before Jev; it can't see a key saved only in Elmo's settings.

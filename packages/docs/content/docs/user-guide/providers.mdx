@@ -276,6 +276,25 @@ DataForSEO straddles both halves of this page. Left alone it scrapes, but pinnin
 
 On OpenRouter, `:online` runs the underlying model's own web search where one exists (Anthropic, Google, OpenAI, Perplexity, xAI) and falls back to OpenRouter's Exa search elsewhere. `perplexity/sonar` is the cheapest way to track Perplexity: $1/M tokens each way plus $0.005 per request. `perplexity/sonar-pro-search` is closer to the agentic stack perplexity.ai itself serves, at roughly seven times the cost ($3/$15 per M tokens plus $0.018 per request).
 
+## Subscriptions
+
+On your own Linux server, Elmo can ask through a subscription you already pay for, using the vendor's own command-line app instead of an API key:
+
+| Subscription | Target | Sign-in it looks for |
+| --- | --- | --- |
+| Claude | `claude:claude-code:online` | `claude-code/token`, from `claude setup-token` |
+| ChatGPT | `chatgpt:codex:online` | `codex/.codex/auth.json` |
+| Grok | `grok:grok-build:online` | `grok-build/.grok/auth.json` |
+
+Set `SUBSCRIPTION_ENGINES_DIR` to a folder with those sign-ins and a `bin` folder for any app that isn't in `/usr/bin`. The worker needs [bubblewrap](https://github.com/containers/bubblewrap) (`bwrap`): each question runs in a sandbox that can't see the server's files or your personal instructions, so the answer isn't tailored to you.
+
+Two settings leave room for your own use of the plan:
+
+- `SUBSCRIPTION_CONCURRENCY` is how many questions each subscription answers at once. The default is 2.
+- `SUBSCRIPTION_MAX_USAGE_PERCENT` stops tracking once that share of a Claude or ChatGPT usage window is gone, whoever used it, until the window resets. The default is 50. Grok doesn't report its usage, so Elmo pauses it for an hour when it hits a limit.
+
+These answers come from the vendor's model and web search, not its consumer app, so they can differ from what a person sees there. Check each vendor's terms before automating a subscription.
+
 ## Recommended setups
 
 **Starter (scrape the two that matter).** Pick one scraper, add one direct API key for onboarding analysis and a [TypeSafe key](/docs/developer-guide/configuration#mention-judging) for mention and sentiment judging, and you're done. With an `OPENROUTER_API_KEY`, you can leave out `TYPESAFE_API_KEY`: Elmo then calls Jev through OpenRouter.
