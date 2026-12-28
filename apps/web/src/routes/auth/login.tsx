@@ -82,6 +82,7 @@ function LoginPage() {
 	const mode = context.clientConfig?.mode;
 	const canRegister = context.clientConfig?.canRegister ?? false;
 	const hasUsers = context.clientConfig?.hasUsers ?? false;
+	const autoSignIn = context.clientConfig?.autoSignIn;
 	const router = useRouter();
 
 	useEffect(() => {
@@ -96,6 +97,10 @@ function LoginPage() {
 
 	if (mode === "demo") {
 		return <DemoLogin destination={destination} />;
+	}
+
+	if (autoSignIn) {
+		return <SharedLogin credentials={autoSignIn} destination={destination} />;
 	}
 
 	if (mode === "local" && !hasUsers) {
@@ -144,14 +149,28 @@ export function SSOLogin({ destination = "/app" }: { destination?: string }) {
 	return <FullPageCard title={m.signing_in()} subtitle={m.redirecting_to_your_identity()} />;
 }
 
-export function DemoLogin({ destination = "/app" }: { destination?: string }) {
+const DEMO_CREDENTIALS = { email: "demo@elmohq.com", password: "demo" };
+
+export function DemoLogin({ destination }: { destination?: string }) {
+	return <SharedLogin credentials={DEMO_CREDENTIALS} destination={destination} subtitle={m.opening_demo_account()} />;
+}
+
+function SharedLogin({
+	credentials: { email, password },
+	destination = "/app",
+	subtitle,
+}: {
+	credentials: NonNullable<ClientConfig["autoSignIn"]>;
+	destination?: string;
+	subtitle?: string;
+}) {
 	const [error, setError] = useState<string | null>(null);
 
 	useEffect(() => {
 		let cancelled = false;
 
 		authClient.signIn
-			.email({ email: "demo@elmohq.com", password: "demo" })
+			.email({ email, password })
 			.then((result) => {
 				if (cancelled) return;
 				if (result.error) {
@@ -167,11 +186,11 @@ export function DemoLogin({ destination = "/app" }: { destination?: string }) {
 		return () => {
 			cancelled = true;
 		};
-	}, [destination]);
+	}, [email, password, destination]);
 
 	if (error) return <SignInFailed error={error} />;
 
-	return <FullPageCard title={m.signing_in()} subtitle={m.opening_demo_account()} />;
+	return <FullPageCard title={m.signing_in()} subtitle={subtitle} />;
 }
 
 function SignInFailed({ error }: { error: string }) {

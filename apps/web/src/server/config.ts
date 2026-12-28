@@ -30,6 +30,13 @@ function resolvePosthogKey(): string | undefined {
 	return process.env.VITE_POSTHOG_KEY ?? POSTHOG_PUBLIC_KEY;
 }
 
+/** Hands the account to every visitor, for an instance whose network already decides who can reach it. */
+function resolveAutoSignIn(): ClientConfig["autoSignIn"] {
+	const email = process.env.AUTO_SIGN_IN_EMAIL;
+	const password = process.env.AUTO_SIGN_IN_PASSWORD;
+	return email && password ? { email, password } : undefined;
+}
+
 export function resolveCrispWebsiteId(): string | undefined {
 	const mode = getDeploymentModeFromEnv();
 	if (mode !== "cloud" && mode !== "demo") return undefined;
@@ -61,6 +68,7 @@ export const getClientConfig = createServerFn({ method: "GET" }).handler(async (
 		defaultDelayHours: getDefaultDelayHours(),
 		canRegister,
 		hasUsers,
+		autoSignIn: deployment.mode === "local" ? resolveAutoSignIn() : undefined,
 		turnstileSiteKey: deployment.mode === "cloud" ? process.env.VITE_TURNSTILE_SITE_KEY || undefined : undefined,
 	};
 });

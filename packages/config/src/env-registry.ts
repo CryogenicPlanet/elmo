@@ -243,6 +243,19 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 			"API key for Jev (typesafe.ai), which judges which answers mention a brand or competitor, and the sentiment toward each. The worker needs this or OPENROUTER_API_KEY, and calls TypeSafe directly when both are set.",
 	},
 	{
+		name: "AUTO_SIGN_IN_EMAIL",
+		scope: "server",
+		requiredBy: "optional",
+		description:
+			"With AUTO_SIGN_IN_PASSWORD, signs every visitor in to this account. Local mode only, and only on a private network: anyone who can open the app gets the account and can read its password.",
+	},
+	{
+		name: "AUTO_SIGN_IN_PASSWORD",
+		scope: "server",
+		requiredBy: "optional",
+		description: "The password for AUTO_SIGN_IN_EMAIL.",
+	},
+	{
 		name: "MENTION_JUDGE",
 		scope: "server",
 		requiredBy: "optional",

@@ -63,6 +63,8 @@ export interface ClientConfig {
 	/** Cloud, and local until the first user is bootstrapped. */
 	canRegister: boolean;
 	hasUsers: boolean;
+	/** Local only. Public by design: whoever can open the app gets this account. */
+	autoSignIn?: { email: string; password: string };
 	turnstileSiteKey?: string;
 }
 
