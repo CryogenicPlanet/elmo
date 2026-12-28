@@ -4,6 +4,7 @@ import { routeSubjects } from "@/lib/route-subject";
 interface RouteMatchContext {
 	context?: {
 		clientConfig?: {
+			mode?: string;
 			branding?: { name?: string; url?: string; icon?: string };
 		};
 	};
@@ -27,15 +28,20 @@ interface HeadArgs {
 
 const resolveOptional = (text: MessageText | undefined) => (text === undefined ? undefined : resolveText(text));
 
-export function pageHead(page: { title?: MessageText; description?: MessageText }) {
+export function pageHead(page: { localTitle?: MessageText; title?: MessageText; description?: MessageText }) {
 	return ({ match, matches }: HeadArgs) => {
 		const { organization, brand } = routeSubjects(matches);
-		const name = resolveOptional(page.title ?? match.staticData?.crumb);
+		const local = match.context?.clientConfig?.mode === "local";
+		const name = resolveOptional((local ? page.localTitle : undefined) ?? page.title ?? match.staticData?.crumb);
 		const description = resolveOptional(page.description);
 		const appName = getAppName(match);
 		return {
 			meta: [
-				{ title: name ? buildTitle(name, { appName, subject: brand?.name ?? organization?.name }) : appName },
+				{
+					title: name
+						? buildTitle(name, { appName, subject: brand?.name ?? (local ? undefined : organization?.name) })
+						: appName,
+				},
 				...(description ? [{ name: "description", content: description }] : []),
 			],
 		};

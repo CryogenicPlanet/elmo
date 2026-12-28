@@ -53,6 +53,7 @@ function TriggerMark({ children }: { children: ReactNode }) {
 function CurrentSubject({ section, organization, brand }: ShellScope) {
 	const { user } = useAuth();
 	const subject = {
+		home: { icon: <IconStatusChange />, title: m.all_projects(), detail: null },
 		brand: { icon: <SiteIcon domain={brand?.website} />, title: brand?.name, detail: organization?.name },
 		organization: { icon: <IconBriefcase />, title: organization?.name, detail: m.organization() },
 		admin: { icon: <IconShield />, title: m.admin(), detail: null },

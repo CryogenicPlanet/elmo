@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import FullPageCard from "@/components/full-page-card";
+import { Home } from "@/components/monitor/overview";
 import { OrganizationDirectory } from "@/components/organization-directory";
+import { useDeploymentMode } from "@/hooks/use-deployment-features";
 import { invalidateOrganizations, organizationsQuery } from "@/lib/organizations/queries";
 import type { OrganizationSummary } from "@/lib/organizations/types";
 import { pageHead } from "@/lib/route-head";
@@ -21,6 +23,7 @@ function OrganizationPickerSkeleton() {
 }
 
 export const Route = createFileRoute("/_authed/app/")({
+	staticData: { shell: "home" },
 	pendingComponent: OrganizationPickerSkeleton,
 	loader: async ({ context }): Promise<OrganizationSummary[]> => {
 		// Only whitelabel keeps memberships anywhere else, and asking elsewhere is
@@ -31,6 +34,7 @@ export const Route = createFileRoute("/_authed/app/")({
 		return (await context.queryClient.ensureQueryData(organizationsQuery)).organizations;
 	},
 	head: pageHead({
+		localTitle: m.all_projects,
 		title: m.organizations_and_brands,
 		description: m.modify_organizations_or_navigate,
 	}),
@@ -39,6 +43,7 @@ export const Route = createFileRoute("/_authed/app/")({
 
 function OrganizationPickerPage() {
 	const organizations = Route.useLoaderData();
+	if (useDeploymentMode() === "local") return <Home />;
 
 	if (organizations.length === 0) {
 		return (

@@ -52,6 +52,7 @@
 		"auth0": "catalog:",
 		"d3-shape": "3.2.1",
 		"drizzle-orm": "catalog:",
+		"framer-motion": "^15.0.3",
 		"html2canvas-pro": "^2.6.8",
 		"lucide-react": "catalog:",
 		"pg": "catalog:",

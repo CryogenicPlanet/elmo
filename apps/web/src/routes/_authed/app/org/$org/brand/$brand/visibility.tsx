@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ALL_MODELS_VALUE } from "@workspace/config/model-filter";
+import { Questions } from "@/components/monitor/explorer";
 import { PromptsDisplay } from "@/components/prompts-display";
 import { RichMessage } from "@/components/rich-message";
 import { batchChartDataQuery } from "@/hooks/use-batch-chart-data";
+import { useDeploymentMode } from "@/hooks/use-deployment-features";
 import { type BrandFilterSearch, coerceLookback } from "@/hooks/use-list-filters";
 import { promptsSummaryQuery } from "@/hooks/use-prompts-summary";
 import { useBrandParams } from "@/hooks/use-route-params";
@@ -20,6 +22,7 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/visibil
 	},
 	loaderDeps: ({ search }: { search: BrandFilterSearch }) => ({ model: search.model, lookback: search.lookback }),
 	loader: ({ context, deps }) => {
+		if (context.clientConfig?.mode === "local") return;
 		const timezone = viewerTimezone();
 		// A first-time visitor's zone is unknown on the server; the page then loads its data in the browser.
 		if (!timezone) return;
@@ -31,8 +34,10 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/visibil
 		void context.queryClient.prefetchQuery(promptsSummaryQuery(context.brandId, filters, timezone));
 		void context.queryClient.prefetchQuery(batchChartDataQuery(context.brandId, filters, timezone));
 	},
-	head: pageHead({ description: m.track_how_llms_respond }),
-	component: VisibilityPage,
+	head: pageHead({ localTitle: m.questions, description: m.track_how_llms_respond }),
+	component: function Page() {
+		return useDeploymentMode() === "local" ? <Questions /> : <VisibilityPage />;
+	},
 });
 
 function VisibilityPage() {

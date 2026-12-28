@@ -14,7 +14,9 @@ import type { ClientConfig } from "@workspace/config/types";
 import { useEffect, useRef } from "react";
 import { AppShell, PageContent } from "@/components/app-shell";
 import { AppSidebar } from "@/components/app-sidebar";
+import { Workspace } from "@/components/monitor/workspace";
 import { SiteHeader } from "@/components/site-header";
+import { useDeploymentMode } from "@/hooks/use-deployment-features";
 import { useShellScope } from "@/hooks/use-shell-scope";
 import { attributionParams } from "@/lib/attribution";
 import { identifyCrispUser } from "@/lib/crisp";
@@ -69,7 +71,9 @@ function AuthedLayout() {
 function Shell() {
 	const scope = useShellScope();
 
-	if (!scope) return <Outlet />;
+	const local = useDeploymentMode() === "local";
+	if (local && (scope?.section === "home" || scope?.section === "brand")) return <Workspace scope={scope} />;
+	if (!scope || scope.section === "home") return <Outlet />;
 
 	return (
 		<AppShell sidebar={<AppSidebar {...scope} />} header={<SiteHeader />}>

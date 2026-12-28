@@ -17,6 +17,11 @@ export type BrandFilterSearch = {
 	countries?: string;
 	languages?: string;
 	q?: string;
+	answer?: string;
+	result?: string;
+	question?: string;
+	pageUrl?: string;
+	rival?: string;
 };
 
 // The router's default search parser JSON-parses each value, so `?q=123`
@@ -36,6 +41,11 @@ export function validateBrandFilterSearch(search: Record<string, unknown>): Bran
 		countries: asString(search.countries),
 		languages: asString(search.languages),
 		q: asString(search.q),
+		answer: asString(search.answer),
+		result: asString(search.result),
+		question: asString(search.question),
+		pageUrl: asString(search.pageUrl),
+		rival: asString(search.rival),
 	};
 }
 
@@ -50,6 +60,11 @@ export function joinTags(tags: readonly string[]): string | undefined {
 /** Lookback is absent because it never narrows a page to zero on its own. */
 export const CLEARED_FILTERS = {
 	q: undefined,
+	answer: undefined,
+	question: undefined,
+	result: undefined,
+	pageUrl: undefined,
+	rival: undefined,
 	tags: undefined,
 	countries: undefined,
 	languages: undefined,
@@ -58,7 +73,7 @@ export const CLEARED_FILTERS = {
 
 export function hasActiveFilters(filters: BrandFilterSearch): boolean {
 	return (
-		Boolean(filters.q) ||
+		Boolean(filters.q || filters.result || filters.question || filters.pageUrl || filters.rival) ||
 		splitTags(filters.tags).length > 0 ||
 		parseCountryFilter(filters.countries).length > 0 ||
 		parseLanguageFilter(filters.languages).length > 0 ||

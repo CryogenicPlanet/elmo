@@ -7,12 +7,14 @@ import { useMemo } from "react";
 import { CitationsDisplay } from "@/components/citations-display";
 import { ALL_MODELS_VALUE } from "@/components/filter-bar";
 import { FilteredListShell } from "@/components/filtered-list-shell";
+import { Sources } from "@/components/monitor/sources";
 import { PageHeader } from "@/components/page-header";
 import { RichMessage } from "@/components/rich-message";
 import { useBrandId } from "@/hooks/use-brand-id";
 import { brandKeys, useBrand } from "@/hooks/use-brands";
 import { citationKeys, useCitations } from "@/hooks/use-citations";
 import { dashboardKeys } from "@/hooks/use-dashboard-summary";
+import { useDeploymentMode } from "@/hooks/use-deployment-features";
 import { useListFilters } from "@/hooks/use-list-filters";
 import { useBrandParams } from "@/hooks/use-route-params";
 import { pageHead } from "@/lib/route-head";
@@ -20,8 +22,10 @@ import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/citations")({
 	staticData: { crumb: m.citations },
-	head: pageHead({ description: m.see_which_sources_llms_cite_in }),
-	component: CitationsPage,
+	head: pageHead({ localTitle: m.sources, description: m.see_which_sources_llms_cite_in }),
+	component: function Page() {
+		return useDeploymentMode() === "local" ? <Sources /> : <CitationsPage />;
+	},
 });
 
 function CitationsPage() {

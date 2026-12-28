@@ -1,5 +1,5 @@
 import { IconInfoCircle } from "@tabler/icons-react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import type { Market } from "@workspace/config/markets";
 import { Badge } from "@workspace/ui/components/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card";
@@ -92,6 +92,15 @@ const TABS: { key: PromptDetailTab; label: string }[] = [
 ];
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/prompts/$promptId")({
+	beforeLoad: ({ context, params }) => {
+		if (context.clientConfig?.mode === "local")
+			throw redirect({
+				to: "/app/org/$org/brand/$brand/responses",
+				params,
+				replace: true,
+				search: { question: params.promptId },
+			});
+	},
 	staticData: { crumb: m.prompt_history },
 	// `tab` is part of the route's search schema so links can target a specific
 	// tab (e.g. View Details → web-queries). Absent means the default tab.

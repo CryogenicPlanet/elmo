@@ -1,5 +1,5 @@
 import { IconActivity, IconArrowRight, IconClock, IconInfoCircle, IconList, IconRefresh } from "@tabler/icons-react";
-import { createFileRoute, Link, useRouteContext } from "@tanstack/react-router";
+import { createFileRoute, Link, useMatch, useRouteContext } from "@tanstack/react-router";
 import { labelForModelFilter } from "@workspace/config/model-filter";
 import type { ClientConfig } from "@workspace/config/types";
 import type { BrandTrackingState } from "@workspace/lib/brand-state";
@@ -8,6 +8,7 @@ import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { type ReactNode, useEffect } from "react";
 import { ALL_MODELS_VALUE, FilterBar } from "@/components/filter-bar";
+import { Overview } from "@/components/monitor/overview";
 import { CompetitiveLandscape } from "@/components/overview/competitive-landscape";
 import { HeadlineCard } from "@/components/overview/headline-card";
 import { FilterSection, PageHeader } from "@/components/page-header";
@@ -15,6 +16,7 @@ import PromptWizard from "@/components/prompt-wizard";
 import { useBrandId } from "@/hooks/use-brand-id";
 import { useBrand } from "@/hooks/use-brands";
 import { useDashboardSummary } from "@/hooks/use-dashboard-summary";
+import { useDeploymentMode } from "@/hooks/use-deployment-features";
 import { useListFilters } from "@/hooks/use-list-filters";
 import { usePromptsSummary } from "@/hooks/use-prompts-summary";
 import { useBrandParams } from "@/hooks/use-route-params";
@@ -61,7 +63,10 @@ function formatRunFrequency(hours: number): string {
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/")({
 	staticData: { crumb: m.overview },
 	head: pageHead({ description: m.how_ai_answers_talk }),
-	component: DashboardPage,
+	component: function Page() {
+		const onboarded = useMatch({ from: BRAND_ROUTE_ID, select: (match) => match.loaderData?.brand.onboarded });
+		return useDeploymentMode() === "local" && onboarded ? <Overview /> : <DashboardPage />;
+	},
 });
 
 function StatWithTooltip({

@@ -8,7 +8,7 @@
  */
 
 import { IconClock } from "@tabler/icons-react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Spinner } from "@workspace/ui/components/spinner";
 import { OpportunitiesReport } from "@/components/opportunities-report";
@@ -20,6 +20,10 @@ import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/opportunities")({
+	beforeLoad: ({ context, params }) => {
+		if (context.clientConfig?.mode === "local")
+			throw redirect({ to: "/app/org/$org/brand/$brand", params, replace: true });
+	},
 	staticData: { crumb: m.opportunities },
 	head: pageHead({ description: m.ai_generated_opportunities_to }),
 	component: OpportunitiesPage,

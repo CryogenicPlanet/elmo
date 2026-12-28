@@ -1,5 +1,5 @@
 import { IconArrowDown, IconArrowUp, IconInfoCircle } from "@tabler/icons-react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { getModelMeta } from "@workspace/config/models";
 import { ModelIcon } from "@workspace/ui/brand/model-icon";
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card";
@@ -34,6 +34,10 @@ import { getLocale } from "@/paraglide/runtime";
 import type { PromptSentiment, SentimentQuote } from "@/server/analytics-core";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/sentiment")({
+	beforeLoad: ({ context, params }) => {
+		if (context.clientConfig?.mode === "local")
+			throw redirect({ to: "/app/org/$org/brand/$brand/responses", params, replace: true });
+	},
 	staticData: { crumb: m.sentiment },
 	head: pageHead({ description: m.see_how_ai_answers }),
 	component: SentimentPage,

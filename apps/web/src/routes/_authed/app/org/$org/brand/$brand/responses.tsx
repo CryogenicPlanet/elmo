@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { BrandPromptLink } from "@/components/brand-prompt-link";
 import { ALL_MODELS_VALUE, FilterBar } from "@/components/filter-bar";
 import { ListPagination } from "@/components/list-pagination";
+import { Answers } from "@/components/monitor/explorer";
 import { FilterSection, PageHeader } from "@/components/page-header";
 import { PromptsFilterDropdown } from "@/components/prompts-filter-dropdown";
 import { ResponseCard, ResponseCardSkeletons } from "@/components/response-card";
@@ -11,6 +12,7 @@ import { SentimentFilterCard } from "@/components/sentiment-filter";
 import { useBrandId } from "@/hooks/use-brand-id";
 import { useBrand } from "@/hooks/use-brands";
 import { useCrispChat } from "@/hooks/use-crisp-chat";
+import { useDeploymentMode } from "@/hooks/use-deployment-features";
 import { joinTags, splitTags, useListFilters } from "@/hooks/use-list-filters";
 import { usePromptsSummary } from "@/hooks/use-prompts-summary";
 import { useResponseSearch, useResponseSentimentCounts } from "@/hooks/use-responses";
@@ -26,8 +28,10 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/respons
 		prompts: typeof search.prompts === "string" && search.prompts ? search.prompts : undefined,
 		...validateSentimentSearch(search),
 	}),
-	head: pageHead({ description: m.read_and_search_every }),
-	component: ResponsesPage,
+	head: pageHead({ localTitle: m.answers, description: m.read_and_search_every }),
+	component: function Page() {
+		return useDeploymentMode() === "local" ? <Answers /> : <ResponsesPage />;
+	},
 });
 
 interface ResponsesSearch extends SentimentSearch {

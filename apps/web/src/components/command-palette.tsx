@@ -21,6 +21,8 @@ import {
 	useSidebar,
 } from "@workspace/ui/components/sidebar";
 import { type ReactNode, useState } from "react";
+import { answersPath, settings, views } from "@/components/monitor/paths";
+import type { NavGroup } from "@/components/nav-main";
 import { SiteIcon } from "@/components/site-icon";
 import { useDeploymentFeatures, useDeploymentMode } from "@/hooks/use-deployment-features";
 import {
@@ -86,6 +88,21 @@ export function CommandPalette({ scope }: { scope: ShellScope }) {
 	);
 }
 
+function projectGroups({ brand, organization }: ShellScope, local: boolean): NavGroup[] {
+	if (!brand || !organization) return [];
+	if (!local) return brandNavGroups(organization, brand);
+	const pages = brand.onboarded ? [...views, ...settings] : views.slice(0, 1);
+	return [
+		{
+			label: brand.name,
+			items: pages.map((page) => ({
+				title: page.to === settings[2].to ? m.edit_questions() : page.label(),
+				link: { to: page.to, params: brandLinkParams(organization, brand) },
+			})),
+		},
+	];
+}
+
 function PaletteItems({ scope, onClose }: { scope: ShellScope; onClose: () => void }) {
 	const router = useRouter();
 	const search = useLocation({ select: (location) => location.search as Record<string, unknown> });
@@ -110,8 +127,8 @@ function PaletteItems({ scope, onClose }: { scope: ShellScope; onClose: () => vo
 	const otherBrands = organizations.flatMap((owner) =>
 		owner.brands.filter((candidate) => candidate.id !== brand?.id).map((candidate) => ({ owner, candidate })),
 	);
-	const pageGroups = [
-		...(organization && brand ? brandNavGroups(organization, brand) : []),
+	const pageGroups: NavGroup[] = [
+		...projectGroups(scope, mode === "local"),
 		...(organization ? organizationNavGroups(organization, features, mode) : []),
 		{
 			label: m.admin(),
@@ -123,22 +140,28 @@ function PaletteItems({ scope, onClose }: { scope: ShellScope; onClose: () => vo
 			}),
 		},
 	];
+	const newProject = mode === "local" ? m.new_project() : m.new_brand();
+	const home = mode === "local" ? m.all_projects() : m.view_all_brands();
 	const filtered = hasActiveFilters(validateBrandFilterSearch(search));
 	const searchesPrompts = query.trim().length >= PROMPT_SEARCH_MIN_LENGTH;
 
 	return (
 		<>
-			<CommandInput value={query} onValueChange={setQuery} placeholder={m.search_pages_brands_and()} />
+			<CommandInput
+				value={query}
+				onValueChange={setQuery}
+				placeholder={mode === "local" ? m.search_projects() : m.search_pages_brands_and()}
+			/>
 			<CommandList className="max-h-[min(26rem,60vh)]">
 				<CommandEmpty>{m.no_results_found()}</CommandEmpty>
 				{otherBrands.length > 0 && (
-					<CommandGroup heading={m.switch_brand()}>
+					<CommandGroup heading={mode === "local" ? m.projects() : m.switch_brand()}>
 						{otherBrands.map(({ owner, candidate }) => (
 							<PaletteItem
 								key={candidate.id}
 								value={`${candidate.name} ${owner.name}`}
 								keywords={[candidate.website]}
-								icon={<SiteIcon domain={candidate.website} size="xs" />}
+								icon={<SiteIcon name={candidate.name} domain={candidate.website} size="xs" />}
 								hint={organizations.length > 1 ? owner.name : undefined}
 								onSelect={() => go({ to: "/app/org/$org/brand/$brand", params: brandLinkParams(owner, candidate) })}
 							>
@@ -163,7 +186,7 @@ function PaletteItems({ scope, onClose }: { scope: ShellScope; onClose: () => vo
 					)}
 				</CommandGroup>
 				{searchesPrompts && organization && brand && prompts.length > 0 && (
-					<CommandGroup heading={m.open_prompt()}>
+					<CommandGroup heading={mode === "local" ? m.questions() : m.open_prompt()}>
 						{prompts.map((prompt) => (
 							<PaletteItem
 								key={prompt.id}
@@ -172,8 +195,16 @@ function PaletteItems({ scope, onClose }: { scope: ShellScope; onClose: () => vo
 								icon={<IconMessage2 />}
 								onSelect={() =>
 									go({
-										to: "/app/org/$org/brand/$brand/prompts/$promptId",
-										params: { ...brandLinkParams(organization, brand), promptId: prompt.id },
+										...(mode === "local"
+											? {
+													to: answersPath,
+													search: { question: prompt.id },
+													params: brandLinkParams(organization, brand),
+												}
+											: {
+													to: "/app/org/$org/brand/$brand/prompts/$promptId",
+													params: { ...brandLinkParams(organization, brand), promptId: prompt.id },
+												}),
 									})
 								}
 							>
@@ -198,16 +229,16 @@ function PaletteItems({ scope, onClose }: { scope: ShellScope; onClose: () => vo
 					)}
 					{organization?.brandCreation.kind === "allowed" && (
 						<PaletteItem
-							value={m.new_brand()}
+							value={newProject}
 							keywords={[m.create_add()]}
 							icon={<IconPlus />}
 							onSelect={() => go({ to: "/app/org/$org/new", params: orgLinkParams(organization) })}
 						>
-							{m.new_brand()}
+							{newProject}
 						</PaletteItem>
 					)}
-					<PaletteItem value={m.view_all_brands()} icon={<IconStatusChange />} onSelect={() => go({ to: "/app" })}>
-						{m.view_all_brands()}
+					<PaletteItem value={home} icon={<IconStatusChange />} onSelect={() => go({ to: "/app" })}>
+						{home}
 					</PaletteItem>
 				</CommandGroup>
 			</CommandList>

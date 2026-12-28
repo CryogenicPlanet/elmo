@@ -3,7 +3,7 @@
  * mention rates next to the brand's own, with the brand's overall share, a
  * donut of top competitors, and share of voice over time.
  */
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Badge } from "@workspace/ui/components/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { Skeleton } from "@workspace/ui/components/skeleton";
@@ -30,6 +30,10 @@ import { getLocale } from "@/paraglide/runtime";
 import type { ShareOfVoiceEntry } from "@/server/analysis";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/share-of-voice")({
+	beforeLoad: ({ context, params }) => {
+		if (context.clientConfig?.mode === "local")
+			throw redirect({ to: "/app/org/$org/brand/$brand", params, replace: true });
+	},
 	staticData: { crumb: m.share_of_voice },
 	head: pageHead({ description: m.see_how_often_ai }),
 	component: ShareOfVoicePage,
