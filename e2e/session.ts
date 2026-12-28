@@ -106,11 +106,11 @@ export async function ensureUser(client: pg.Client, user: { email: string; name:
   return rows[0].id;
 }
 
-export async function ensureDemoAccount(
+export async function ensurePasswordAccount(
   client: pg.Client,
-  credentials: { email: string; password: string },
+  credentials: { email: string; password: string; name: string },
 ): Promise<string> {
-  const userId = await ensureUser(client, { email: credentials.email, name: "Demo User" });
+  const userId = await ensureUser(client, credentials);
   await client.query(`DELETE FROM account WHERE user_id = $1 AND provider_id = 'credential'`, [userId]);
   await client.query(
     `INSERT INTO account (id, account_id, provider_id, user_id, password, created_at, updated_at)
@@ -121,7 +121,6 @@ export async function ensureDemoAccount(
   return userId;
 }
 
-/** Local's signup hook already does this; the other modes need it, and it picks up a renamed TEST_BRAND_NAME. */
 export async function ensureOrgMembership(client: pg.Client, userId: string): Promise<void> {
   await client.query(
     `INSERT INTO organization (id, name, slug, created_at)

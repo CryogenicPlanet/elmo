@@ -1,54 +1,42 @@
-import { ABORTED_SSR_STREAM, expect, failedResource, test } from "../../test";
-import { TEST_BRAND_ID, TEST_USER, brandUrl, organizationUrl } from "../../fixtures";
-import { userExists } from "../../session";
+import { expect, failedResource, test } from "../../test";
+import { brandUrl, organizationUrl } from "../../fixtures";
 import { openAccountMenu } from "../../interactions";
 
-const SECOND_USER = {
-  email: "second-user@test.local",
-  password: "another-password-123",
-  name: "Second User",
-};
+test.describe("Local has no accounts", () => {
+  test("the bare app URL opens straight into the app", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForURL(/\/app$/, { timeout: 30_000 });
+    await expect(page.locator(`a[href="${brandUrl()}"]`).first()).toBeVisible({ timeout: 30_000 });
+  });
 
-test.describe("Local signup is closed after bootstrap", () => {
-  test.use({ storageState: { cookies: [], origins: [] } });
+  test("the account pages lead back to the app", async ({ request }) => {
+    for (const path of ["/auth/login", "/auth/register", "/change-password"]) {
+      const response = await request.get(path, { maxRedirects: 0, failOnStatusCode: false });
+      expect(response.status(), path).toBe(302);
+      expect(response.headers().location, path).toBe("/app");
+    }
+  });
 
-  test("a second signup is rejected", async ({ request }) => {
-    const response = await request.post("/api/auth/sign-up/email", {
-      data: SECOND_USER,
+  test("there is no sign-in endpoint and no OAuth server", async ({ request }) => {
+    for (const path of ["/api/auth/get-session", "/.well-known/oauth-protected-resource"]) {
+      expect((await request.get(path, { failOnStatusCode: false })).status(), path).toBe(404);
+    }
+  });
+
+  test("the API answers without a key, but not another site's page", async ({ request }) => {
+    expect((await request.get("/api/v1/brands")).status()).toBe(200);
+
+    const crossSite = await request.get("/api/v1/brands", {
+      headers: { "Sec-Fetch-Site": "cross-site" },
       failOnStatusCode: false,
     });
-
-    expect(response.ok()).toBe(false);
-    // A direct POST, past the register page's own guard.
-    expect(await userExists(SECOND_USER.email)).toBe(false);
+    expect(crossSite.status()).toBe(403);
   });
 
-  test("the register page sends you to sign in", async ({ page, consoleErrors }) => {
-    consoleErrors.allow(ABORTED_SSR_STREAM);
-    await page.goto("/auth/register");
-    await page.waitForURL(/\/auth\/login/, { timeout: 30_000 });
-  });
-
-  test("the bare app URL opens on sign-in once an account exists", async ({ page }) => {
-    await page.goto("/");
-    await page.waitForURL(/\/auth\/login/, { timeout: 30_000 });
-    await expect(page.getByLabel("Email")).toBeVisible({ timeout: 30_000 });
-  });
-
-  test("sign in is email and password, with no cloud provider options", async ({ page }) => {
-    await page.goto("/auth/login");
-    await expect(page.getByLabel("Email")).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByLabel("Password")).toBeVisible();
-    await expect(page.getByRole("button", { name: /continue with google/i })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: /forgot password/i })).toHaveCount(0);
-  });
-
-  test("the bootstrap account can sign in", async ({ page }) => {
-    await page.goto("/auth/login");
-    await page.getByLabel("Email").fill(TEST_USER.email);
-    await page.getByLabel("Password").fill(TEST_USER.password);
-    await page.getByRole("button", { name: "Sign in" }).click();
-    await page.waitForURL(/\/app/, { timeout: 30_000 });
+  test("nothing offers API keys", async ({ page }) => {
+    await page.goto(`${organizationUrl()}/settings`);
+    await expect(page.locator(`a[href="${organizationUrl()}/settings/api"]`)).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator(`a[href="${organizationUrl()}/settings/api-keys"]`)).toHaveCount(0);
   });
 });
 
@@ -58,7 +46,7 @@ test.describe("Local features", () => {
     await expect(page.getByRole("heading", { name: /reports/i }).first()).toBeVisible({ timeout: 30_000 });
   });
 
-  test("reports are in the account menu on a brand, and the organization's pages are its own", async ({ page }) => {
+  test("reports are in the switcher on a brand, and the organization's pages are its own", async ({ page }) => {
     await page.goto(`${brandUrl()}`);
     await expect(page.locator(`a[href="${brandUrl()}"][data-sidebar="menu-button"]`)).toBeVisible({ timeout: 30_000 });
     await expect(page.locator(`a[href="${organizationUrl()}/settings/brands"][data-sidebar="menu-button"]`)).toHaveCount(

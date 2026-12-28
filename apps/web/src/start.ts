@@ -8,7 +8,7 @@
  * ourselves — without it, server functions fall back to SameSite cookies alone.
  * The `serverFn` filter scopes the same-origin check to server functions; route
  * handlers are untouched (/api/auth/* has better-auth's own Origin check,
- * /api/v1/* uses Bearer auth).
+ * /api/v1/* uses Bearer auth, or the deployment policy's cross-site check without accounts).
  */
 import { sentryGlobalFunctionMiddleware, sentryGlobalRequestMiddleware } from "@sentry/tanstackstart-react";
 import { createCsrfMiddleware, createStart } from "@tanstack/react-start";

@@ -15,7 +15,7 @@ const modeProjects = DEPLOYMENT_MODES.flatMap((mode) => [
   {
     name: mode,
     dependencies: [`${mode}:setup`],
-    testMatch: ["shared/**/*.spec.ts", `${mode}/**/*.spec.ts`],
+    testMatch: ["shared/**/*.spec.ts", `${mode}/**/*.spec.ts`, ...(mode === "local" ? [] : ["accounts/**/*.spec.ts"])],
     // Playwright wipes a project's output dir, so a shared one would delete the previous pass's traces.
     outputDir: `test-results-${mode}`,
     use: {

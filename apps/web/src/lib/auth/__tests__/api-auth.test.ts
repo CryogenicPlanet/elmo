@@ -1,6 +1,7 @@
 /** The instance admin key: a static list compared in constant time, and the one
  * credential resolved without a database. */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { resetDeploymentCache } from "@workspace/deployment";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveApiAuth } from "@/lib/auth/api-auth";
 
 const verifyApiKey = vi.hoisted(() => vi.fn());
@@ -12,9 +13,25 @@ function bearer(token: string | null): Request {
 	});
 }
 
+beforeEach(() => {
+	resetDeploymentCache();
+	vi.stubEnv("DEPLOYMENT_MODE", "cloud");
+});
+
 afterEach(() => {
 	vi.unstubAllEnvs();
 	vi.clearAllMocks();
+});
+
+describe("resolveApiAuth, without accounts", () => {
+	it("lets a request with no key, or any key, act as the instance's admin", async () => {
+		vi.stubEnv("DEPLOYMENT_MODE", "local");
+
+		for (const header of [null, "Bearer left-over-key"]) {
+			await expect(resolveApiAuth(bearer(header))).resolves.toMatchObject({ auth: { kind: "admin" } });
+		}
+		expect(verifyApiKey).not.toHaveBeenCalled();
+	});
 });
 
 describe("resolveApiAuth, for an instance admin key", () => {

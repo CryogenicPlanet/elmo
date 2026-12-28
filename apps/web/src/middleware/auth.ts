@@ -10,7 +10,7 @@ import * as Sentry from "@sentry/tanstackstart-react";
 import { createMiddleware } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { getDeployment } from "@workspace/deployment";
-import { auth } from "@/lib/auth/server";
+import { currentSession } from "@/lib/auth/current-session";
 import { nameServerFnTransaction } from "@/lib/sentry";
 
 /**
@@ -21,8 +21,7 @@ export const authMiddleware = createMiddleware({ type: "function" }).server(asyn
 	nameServerFnTransaction(serverFnMeta?.name);
 
 	const deployment = getDeployment();
-	const headers = getRequestHeaders();
-	const session = await auth.api.getSession({ headers });
+	const session = await currentSession(getRequestHeaders());
 	Sentry.setUser(session?.user ? { id: session.user.id } : null);
 
 	return next({

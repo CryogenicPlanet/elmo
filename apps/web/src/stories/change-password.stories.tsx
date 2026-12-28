@@ -17,7 +17,7 @@ const meta = {
 	parameters: { layout: "fullscreen" },
 	beforeEach: () => {
 		resetMockAuthClient();
-		setMockRouteContext({ clientConfig: { mode: "local" } });
+		setMockRouteContext({ clientConfig: { mode: "cloud" } });
 	},
 } satisfies Meta<typeof ChangePasswordPage>;
 

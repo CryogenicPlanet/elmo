@@ -10,9 +10,13 @@ Elmo supports several deployment modes, controlled by the `DEPLOYMENT_MODE` envi
 
 | Mode | Description |
 |------|-------------|
-| `local` | Single-org, email/password auth. Best for individual use. **(default)** |
+| `local` | Single-org, with no accounts and no sign-in. Best for individual use. **(default)** |
 | `demo` | Read-only mode for showcasing Elmo without allowing changes. |
 | `cloud` | Managed hosting. [Sign up for Elmo Cloud](https://app.elmohq.com/auth/register). |
+
+<Callout type="warn">
+	A `local` instance has no login. Anyone who can reach its address can read and change everything in it, through the app, the API, and MCP. Keep it on your own machine or a private network, or put a proxy that asks for a login in front of it. Requests sent by other websites' pages are refused.
+</Callout>
 
 ## Environment Variables
 
@@ -130,7 +134,7 @@ elmo compose up -d
 
 ## Serving Elmo from a Domain
 
-`elmo init` asks how you'll access Elmo. Choose **From a domain** and enter it (for example `elmo.example.com`, which becomes `https://elmo.example.com`), then point your reverse proxy at the port you pick. Sign-in is only accepted from the configured URL.
+`elmo init` asks how you'll access Elmo. Choose **From a domain** and enter it (for example `elmo.example.com`, which becomes `https://elmo.example.com`), then point your reverse proxy at the port you pick. Elmo itself has no login, so the proxy has to restrict who gets through if the domain is reachable from the internet.
 
 To change it later, run `elmo edit env`, set both `APP_URL` and `VITE_APP_URL` to the new URL (for example `https://elmo.example.com`), then restart with `elmo compose up -d`. Elmo must be served from the root of its domain, not a subpath.
 

@@ -5,13 +5,14 @@
 # phases against the Dockerized stack:
 #
 #   1. local — worker down, seed data, run the `local` Playwright project
-#      (shared specs + local-only specs) and the Bruno API suite
+#      (shared specs + local-only specs)
 #   2. worker — start the worker (pointed at the no-network `stub` provider)
 #      and run the `worker` project, which submits a job and asserts the worker
 #      processes it
 #   3. cloud — worker back down, run the `cloud` project and the `cloud`-tagged
 #      Bruno cases (plan enforcement, which only exists here)
-#   4. whitelabel — same, against the whitelabel container
+#   4. whitelabel — the `whitelabel` project and the Bruno API suite, which
+#      needs a mode with accounts for its keys to mean anything
 #   5. demo — re-seed, then the `demo` project plus the `demo`-tagged Bruno
 #      cases (every API write must be refused)
 #
@@ -21,11 +22,8 @@
 # phase before it left behind and the two are in no particular order.
 #
 # What ordering is left is real. The fixture suites run while the worker is down
-# so its self-healing scheduler can't mutate seeded data. Local runs first
-# because it bootstraps the account the other modes sign in with. Demo runs
-# after it because demo shares local's database — signup is disabled there, so
-# that bootstrapped account is the only way in — and re-seeds first because the
-# worker phase wrote runs into it.
+# so its self-healing scheduler can't mutate seeded data. Demo shares local's
+# database and re-seeds first because the worker phase wrote runs into it.
 #
 # This workflow is the SINGLE SOURCE OF TRUTH for E2E test orchestration.
 # Run locally via: pnpm test:e2e-local  (replays this workflow with
@@ -198,15 +196,11 @@ jobs:
         run: cd e2e && npx tsx seed.ts
 
       # Phase 1 — local mode, worker still down. Run everything that reads the
-      # seeded fixtures, so no background job can mutate them mid-suite. This
-      # phase also bootstraps the account the later modes sign in with.
+      # seeded fixtures, so no background job can mutate them mid-suite.
       - name: Run Playwright E2E tests (local mode)
         run: pnpm -C e2e exec playwright test --project=local
         env:
           PLAYWRIGHT_HTML_REPORT: playwright-report-local
-
-      - name: Run Bruno API tests
-        run: pnpm test:api
 
       # Phase 2 — bring the worker up and prove it processes a submitted job.
       # No readiness wait: the job the spec submits is durable in pg-boss, so
@@ -238,7 +232,7 @@ jobs:
           PLAYWRIGHT_HTML_REPORT: playwright-report-cloud
 
       # Plan enforcement only exists in cloud mode, so these cases are tagged
-      # `cloud` and excluded from the local run above.
+      # `cloud` and excluded from the whitelabel run below.
       - name: Run Bruno API tests (cloud mode)
         run: pnpm test:api:cloud
 
@@ -247,10 +241,11 @@ jobs:
         env:
           PLAYWRIGHT_HTML_REPORT: playwright-report-whitelabel
 
-      # Demo has no signup, so it reuses the account the local phase
-      # bootstrapped — the same way the public demo reuses a local install's
-      # database. Sharing it is also why this phase re-seeds: the worker wrote
-      # runs into that database in phase 2. Demo writes nothing itself.
+      - name: Run Bruno API tests
+        run: pnpm test:api
+
+      # Demo shares local's database, and the worker wrote runs into it in
+      # phase 2. Demo writes nothing itself.
       - name: Re-seed test data
         run: cd e2e && npx tsx seed.ts
 

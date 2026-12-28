@@ -30,7 +30,7 @@ describe("createApiHandler", () => {
 		vi.stubEnv("ADMIN_API_KEYS", API_KEY);
 		// The handler refuses writes in read-only mode, so it reads the
 		// deployment. Nothing here exercises that; the mode just has to resolve.
-		vi.stubEnv("DEPLOYMENT_MODE", "local");
+		vi.stubEnv("DEPLOYMENT_MODE", "cloud");
 		resetDeploymentCache();
 	});
 
@@ -265,7 +265,7 @@ const RATE_LIMIT_HEADERS = (spec.components.responses.RateLimitError as { header
 describe("createApiHandler, for a key over its rate limit", () => {
 	beforeEach(() => {
 		vi.stubEnv("ADMIN_API_KEYS", API_KEY);
-		vi.stubEnv("DEPLOYMENT_MODE", "local");
+		vi.stubEnv("DEPLOYMENT_MODE", "cloud");
 		resetDeploymentCache();
 	});
 

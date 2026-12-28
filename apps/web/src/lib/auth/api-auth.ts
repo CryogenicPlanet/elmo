@@ -1,4 +1,5 @@
 import { API_KEY_PREFIX, API_KEY_RATE_LIMIT_PER_MINUTE } from "@workspace/config/constants";
+import { getDeployment } from "@workspace/deployment";
 import { db } from "@workspace/lib/db/db";
 import { brands, organization } from "@workspace/lib/db/schema";
 import { and, eq, inArray } from "drizzle-orm";
@@ -155,13 +156,17 @@ async function intersectWithOrgBrands(organizationId: string, restriction: strin
 	return rows.map((row) => row.id);
 }
 
+const ADMIN: ApiAuthResult = { auth: { kind: "admin", scopes: null, organizationId: null } };
+
 export async function resolveApiAuth(request: Request): Promise<ApiAuthResult> {
+	return getDeployment().features.accounts ? resolveKey(request) : ADMIN;
+}
+
+async function resolveKey(request: Request): Promise<ApiAuthResult> {
 	const token = bearerToken(request);
 	if (!token) return { failure: UNAUTHORIZED };
 
-	if (isAdminKey(token)) {
-		return { auth: { kind: "admin", scopes: null, organizationId: null } };
-	}
+	if (isAdminKey(token)) return ADMIN;
 
 	// Deferred: constructing auth reads APP_URL and throws without it, which
 	// would make every route importing this unimportable in a bare environment.

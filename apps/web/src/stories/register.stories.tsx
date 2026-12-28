@@ -1,8 +1,5 @@
 /**
- * Stories for the sign-up page, one per deployment mode that has one.
- *
- * Demo and whitelabel never reach this page — /auth/register bounces to sign-in
- * when the deployment doesn't allow registration.
+ * Cloud is the only mode with a sign-up page.
  */
 import type { Meta } from "@storybook/react";
 import type { ReactNode } from "react";
@@ -19,7 +16,4 @@ export default {
 } satisfies Meta;
 
 /** Cloud self-serve signup: Google, the price line, and the full pitch. */
-export const Cloud = () => <RegisterForm isCloud hasUsers />;
-
-/** Self-hosted bootstrap signup — the first and only account on a fresh instance. */
-export const SelfHosted = () => <RegisterForm />;
+export const Cloud = () => <RegisterForm />;

@@ -6,8 +6,8 @@
  * the whole point.
  */
 import { describe, expect, it } from "vitest";
-import { evaluateDeploymentPolicy, type RequestInfo } from "@/lib/auth/policies";
-import { DEMO_FEATURES, LOCAL_FEATURES, WHITELABEL_FEATURES } from "@/test/mocks/auth";
+import { evaluateDeploymentPolicy, isCrossSiteRequest, type RequestInfo } from "@/lib/auth/policies";
+import { CLOUD_FEATURES, DEMO_FEATURES, LOCAL_FEATURES, WHITELABEL_FEATURES } from "@/test/mocks/auth";
 
 function req(method: string, pathname: string, authorizationHeader?: string): RequestInfo {
 	return { pathname, method, authorizationHeader };
@@ -16,6 +16,29 @@ function req(method: string, pathname: string, authorizationHeader?: string): Re
 function apiReq(method: string, pathname: string): RequestInfo {
 	return req(method, pathname, "Bearer some-token");
 }
+
+describe("isCrossSiteRequest", () => {
+	const from = (headers: Record<string, string>) =>
+		isCrossSiteRequest(new Request("http://aeo.example.com/api/v1/brands", { headers }));
+
+	it("trusts the app's own pages, typed addresses and clients that are not browsers", () => {
+		expect(from({ "Sec-Fetch-Site": "same-origin" })).toBe(false);
+		expect(from({ "Sec-Fetch-Site": "none" })).toBe(false);
+		expect(from({})).toBe(false);
+	});
+
+	it("distrusts every other site, a sibling subdomain included", () => {
+		expect(from({ "Sec-Fetch-Site": "cross-site" })).toBe(true);
+		expect(from({ "Sec-Fetch-Site": "same-site" })).toBe(true);
+	});
+
+	it("falls back to Origin where the browser sends no Sec-Fetch-Site", () => {
+		// Behind a proxy the app sees plain http, so only the host can be compared.
+		expect(from({ Origin: "https://aeo.example.com" })).toBe(false);
+		expect(from({ Origin: "https://other.example.com" })).toBe(true);
+		expect(from({ Origin: "null" })).toBe(true);
+	});
+});
 
 describe("evaluateDeploymentPolicy", () => {
 	describe("local mode", () => {
@@ -49,6 +72,53 @@ describe("evaluateDeploymentPolicy", () => {
 		it("allows API v1 docs without key", () => {
 			const result = evaluateDeploymentPolicy(features, req("GET", "/api/v1/docs"));
 			expect(result.action).toBe("allow");
+		});
+
+		it("answers the API with no key at all", () => {
+			for (const [method, path] of [
+				["GET", "/api/v1/prompts"],
+				["POST", "/api/v1/brands"],
+				["POST", "/api/mcp"],
+			] as const) {
+				expect(evaluateDeploymentPolicy(features, req(method, path)).action, `${method} ${path}`).toBe("allow");
+			}
+		});
+
+		it("refuses the API to another website's page, reads and writes alike", () => {
+			for (const [method, path] of [
+				["GET", "/api/v1/prompts"],
+				["POST", "/api/v1/brands"],
+				["GET", "/api/v1/openapi.json"],
+				["POST", "/api/mcp"],
+			] as const) {
+				const result = evaluateDeploymentPolicy(features, { ...req(method, path), crossSite: true });
+				expect(result, `${method} ${path}`).toMatchObject({ action: "block", status: 403 });
+			}
+		});
+
+		it("still opens a page linked from another website", () => {
+			expect(evaluateDeploymentPolicy(features, { ...req("GET", "/app"), crossSite: true }).action).toBe("allow");
+		});
+
+		it("has no sign-in pages, only the app", () => {
+			for (const path of ["/auth/login", "/auth/register", "/change-password", "/accept-invitation/abc"]) {
+				expect(evaluateDeploymentPolicy(features, req("GET", path)), path).toEqual({ action: "redirect", url: "/app" });
+			}
+		});
+
+		it("has no sign-in endpoints, so an MCP client finds no OAuth to attempt", () => {
+			for (const [method, path] of [
+				["GET", "/api/auth/get-session"],
+				["POST", "/api/auth/sign-up/email"],
+				["POST", "/api/auth/oauth2/register"],
+				["GET", "/.well-known/oauth-protected-resource"],
+				["GET", "/.well-known/oauth-authorization-server/api/auth"],
+			] as const) {
+				expect(evaluateDeploymentPolicy(features, req(method, path)), path).toMatchObject({
+					action: "block",
+					status: 404,
+				});
+			}
 		});
 
 		it("serves OpenAPI spec", () => {
@@ -181,7 +251,7 @@ describe("evaluateDeploymentPolicy", () => {
 
 	describe("api v1", () => {
 		it("passes a request that carries a token through, in every mode", () => {
-			for (const features of [LOCAL_FEATURES, DEMO_FEATURES, WHITELABEL_FEATURES]) {
+			for (const features of [CLOUD_FEATURES, DEMO_FEATURES, WHITELABEL_FEATURES]) {
 				for (const [method, path] of [
 					["GET", "/api/v1/prompts"],
 					["POST", "/api/v1/prompts"],
@@ -197,7 +267,7 @@ describe("evaluateDeploymentPolicy", () => {
 
 		it("refuses a request carrying no usable token, without looking it up", () => {
 			for (const header of [undefined, "", "Basic dXNlcjpwYXNz", "Bearer", "Bearer   "]) {
-				const result = evaluateDeploymentPolicy(LOCAL_FEATURES, req("GET", "/api/v1/prompts", header));
+				const result = evaluateDeploymentPolicy(CLOUD_FEATURES, req("GET", "/api/v1/prompts", header));
 				expect(result, `header: ${JSON.stringify(header)}`).toMatchObject({
 					action: "block",
 					status: 401,
@@ -207,18 +277,18 @@ describe("evaluateDeploymentPolicy", () => {
 		});
 
 		it("leaves the docs and the spec reachable without a token", () => {
-			expect(evaluateDeploymentPolicy(LOCAL_FEATURES, req("GET", "/api/v1/docs")).action).toBe("allow");
-			expect(evaluateDeploymentPolicy(LOCAL_FEATURES, req("GET", "/api/v1/openapi.json")).action).toBe("serve-openapi");
+			expect(evaluateDeploymentPolicy(CLOUD_FEATURES, req("GET", "/api/v1/docs")).action).toBe("allow");
+			expect(evaluateDeploymentPolicy(CLOUD_FEATURES, req("GET", "/api/v1/openapi.json")).action).toBe("serve-openapi");
 		});
 
 		it("still serves the spec without a key", () => {
-			expect(evaluateDeploymentPolicy(LOCAL_FEATURES, req("GET", "/api/v1/openapi.json")).action).toBe("serve-openapi");
+			expect(evaluateDeploymentPolicy(CLOUD_FEATURES, req("GET", "/api/v1/openapi.json")).action).toBe("serve-openapi");
 		});
 	});
 
 	describe("org plugin mutations", () => {
 		for (const [name, features] of [
-			["local", LOCAL_FEATURES],
+			["cloud", CLOUD_FEATURES],
 			["demo", DEMO_FEATURES],
 			["whitelabel", WHITELABEL_FEATURES],
 		] as const) {
@@ -260,11 +330,11 @@ describe("evaluateDeploymentPolicy", () => {
 		it("leaves an unauthenticated MCP call to the route, which answers with a challenge", () => {
 			// A middleware block would be a bare 403 with no WWW-Authenticate, which
 			// is what a client reads to discover it should sign in.
-			expect(evaluateDeploymentPolicy(LOCAL_FEATURES, req("POST", "/api/mcp")).action).toBe("allow");
+			expect(evaluateDeploymentPolicy(CLOUD_FEATURES, req("POST", "/api/mcp")).action).toBe("allow");
 		});
 
 		it("runs the OAuth flow wherever writes are allowed", () => {
-			for (const features of [LOCAL_FEATURES, WHITELABEL_FEATURES]) {
+			for (const features of [CLOUD_FEATURES, WHITELABEL_FEATURES]) {
 				expect(evaluateDeploymentPolicy(features, req("GET", "/api/auth/oauth2/authorize")).action).toBe("allow");
 				expect(evaluateDeploymentPolicy(features, req("POST", "/api/auth/oauth2/register")).action).toBe("allow");
 				expect(evaluateDeploymentPolicy(features, req("POST", "/api/auth/oauth2/token")).action).toBe("allow");

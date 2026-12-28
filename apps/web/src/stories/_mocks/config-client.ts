@@ -4,6 +4,7 @@ export type DeploymentMode = "whitelabel" | "local" | "demo" | "cloud";
 
 export interface FeaturesConfig {
 	readOnly: boolean;
+	accounts?: boolean;
 	showOptimizeButton: boolean;
 	canCreateBrands: boolean;
 	promotesCloud?: boolean;
@@ -37,8 +38,6 @@ export interface ClientConfig {
 	branding: BrandingConfig;
 	analytics: AnalyticsConfig;
 	defaultDelayHours: number;
-	canRegister: boolean;
-	hasUsers: boolean;
 }
 
 let _config: ClientConfig = {
@@ -54,8 +53,6 @@ let _config: ClientConfig = {
 	},
 	analytics: {},
 	defaultDelayHours: 24,
-	canRegister: false,
-	hasUsers: true,
 };
 
 export function setMockClientConfig(config: ClientConfig) {

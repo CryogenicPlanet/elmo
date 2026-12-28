@@ -44,16 +44,15 @@ function ForgotPasswordPage() {
 		return null;
 	}
 
-	return <ForgotPasswordForm isCloud />;
+	return <ForgotPasswordForm />;
 }
 
-export function ForgotPasswordForm({ isCloud, submitted: initiallySubmitted = false }: ForgotPasswordFormProps) {
+export function ForgotPasswordForm({ submitted: initiallySubmitted = false }: ForgotPasswordFormProps) {
 	const [email, setEmail] = useState("");
 	const [loading, setLoading] = useState(false);
 	const [submitted, setSubmitted] = useState(initiallySubmitted);
 	const [error, setError] = useState<string | null>(null);
 	const turnstile = useTurnstile();
-	const source = isCloud ? "cloud-signin" : "self-hosted-signin";
 
 	async function handleSubmit(e: React.FormEvent) {
 		e.preventDefault();
@@ -82,7 +81,7 @@ export function ForgotPasswordForm({ isCloud, submitted: initiallySubmitted = fa
 		setLoading(false);
 	}
 
-	const panel = <SalesPanel variant={isCloud ? "cloud" : "self-hosted"} source={source} />;
+	const panel = <SalesPanel source="cloud-signin" />;
 
 	if (submitted) {
 		return (
@@ -90,7 +89,7 @@ export function ForgotPasswordForm({ isCloud, submitted: initiallySubmitted = fa
 				title={m.check_your_email()}
 				subtitle={email ? m.if_account_exists_for({ email }) : m.a_reset_link_is()}
 				pitch={panel}
-				footer={<SalesFooterLinks source={source} />}
+				footer={<SalesFooterLinks source="cloud-signin" />}
 			>
 				<BackToSignIn />
 			</AuthSplitLayout>
@@ -102,7 +101,7 @@ export function ForgotPasswordForm({ isCloud, submitted: initiallySubmitted = fa
 			title={m.reset_your_password()}
 			subtitle={m.enter_your_email_and()}
 			pitch={panel}
-			footer={<SalesFooterLinks source={source} />}
+			footer={<SalesFooterLinks source="cloud-signin" />}
 		>
 			<form onSubmit={handleSubmit} className="space-y-4 w-full">
 				{error && (
@@ -136,7 +135,6 @@ export function ForgotPasswordForm({ isCloud, submitted: initiallySubmitted = fa
 }
 
 interface ForgotPasswordFormProps {
-	isCloud?: boolean;
 	/** Starts on the confirmation screen. For stories; the page always starts on the form. */
 	submitted?: boolean;
 }

@@ -12,7 +12,7 @@ import { CodeBlock } from "@/components/code-block";
 import { CopyField } from "@/components/copy-button";
 import { DemoModeAlert } from "@/components/demo-mode-alert";
 import { useAppOrigin } from "@/hooks/use-app-origin";
-import { useBranding, useDeploymentMode } from "@/hooks/use-deployment-features";
+import { useBranding, useDeploymentFeatures, useDeploymentMode } from "@/hooks/use-deployment-features";
 import { pageHead } from "@/lib/route-head";
 import { m } from "@/paraglide/messages";
 
@@ -56,8 +56,9 @@ function ApiSettingsPage() {
 	);
 }
 
-function sdkDocs(baseUrl: string) {
-	const env = `export ELMO_API_KEY=YOUR_API_KEY\nexport ELMO_BASE_URL=${baseUrl}`;
+function sdkDocs(baseUrl: string, accounts: boolean) {
+	// The SDKs refuse to start without a key, so an instance that reads none still needs something there.
+	const env = `export ELMO_API_KEY=${accounts ? "YOUR_API_KEY" : "none"}\nexport ELMO_BASE_URL=${baseUrl}`;
 	return [
 		{
 			value: "typescript",
@@ -88,7 +89,7 @@ for brand in elmo.brands.list():
 }
 
 function SdkSection({ baseUrl }: { baseUrl: string }) {
-	const sdks = sdkDocs(baseUrl);
+	const sdks = sdkDocs(baseUrl, useDeploymentFeatures()?.accounts ?? true);
 
 	return (
 		<section className="max-w-4xl space-y-3">

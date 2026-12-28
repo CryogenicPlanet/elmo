@@ -5,10 +5,12 @@ export function adminNavItems({
 	isAdmin,
 	hasReportAccess,
 	reportsEnabled,
+	accounts,
 }: {
 	isAdmin: boolean;
 	hasReportAccess: boolean;
 	reportsEnabled: boolean;
+	accounts: boolean;
 }): NavItem[] {
 	const reports: NavItem = { title: "Reports", link: { to: "/reports" }, icon: IconReport };
 
@@ -17,7 +19,7 @@ export function adminNavItems({
 	return [
 		{ title: "Brands", link: { to: "/admin" }, icon: IconTable },
 		...(reportsEnabled ? [reports] : []),
-		{ title: "Users", link: { to: "/admin/users" }, icon: IconUsers },
+		...(accounts ? [{ title: "Users", link: { to: "/admin/users" } as const, icon: IconUsers }] : []),
 		{ title: "Workflows", link: { to: "/admin/workflows" }, icon: IconTimeline },
 		{ title: "Tools", link: { to: "/admin/tools" }, icon: IconTool },
 	];

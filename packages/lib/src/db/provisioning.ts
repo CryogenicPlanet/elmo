@@ -1,14 +1,9 @@
-import { count, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { slugify } from "../app-urls";
 import { db } from "./db";
 import type { DbConnection } from "./db-connection";
 import { member, organization, user } from "./schema";
 import { claimOrgSlug, findUnusedOrgSlug, isOrgSlugAvailable } from "./unique-names";
-
-export async function countUsers(): Promise<number> {
-	const [row] = await db.select({ count: count() }).from(user);
-	return row?.count ?? 0;
-}
 
 const LOCAL_ORG = {
 	id: "default",
@@ -16,25 +11,48 @@ const LOCAL_ORG = {
 	slug: "default",
 } as const;
 
-export async function provisionLocalOrg(input: { userId: string }): Promise<{ orgId: string }> {
-	await db.transaction(async (tx) => {
-		await tx.insert(organization).values({
-			id: LOCAL_ORG.id,
-			name: LOCAL_ORG.name,
-			slug: LOCAL_ORG.slug,
-			createdAt: new Date(),
-		});
+const LOCAL_EMAIL = "local@elmo.internal";
 
-		await tx.insert(member).values({
-			id: crypto.randomUUID(),
-			organizationId: LOCAL_ORG.id,
-			userId: input.userId,
-			role: "admin",
-			createdAt: new Date(),
-		});
+async function findLocalUser(conn: DbConnection) {
+	const [row] = await conn
+		.select({ user })
+		.from(user)
+		.innerJoin(member, eq(member.userId, user.id))
+		.orderBy(user.createdAt, user.id)
+		.limit(1);
+	return row?.user;
+}
+
+/** The one person an instance without accounts acts for, created with their organization on first use. */
+export async function ensureLocalUser() {
+	const existing = await findLocalUser(db);
+	if (existing) return existing;
+
+	return db.transaction(async (tx) => {
+		// Concurrent first requests queue on the unique email, so only one of them adds the membership.
+		const [created] = await tx
+			.insert(user)
+			.values({ id: crypto.randomUUID(), name: "Local", email: LOCAL_EMAIL, emailVerified: true, role: "admin" })
+			.onConflictDoNothing({ target: user.email })
+			.returning();
+		if (created) {
+			await tx
+				.insert(organization)
+				.values({ ...LOCAL_ORG, createdAt: new Date() })
+				.onConflictDoNothing({ target: organization.id });
+			await tx.insert(member).values({
+				id: crypto.randomUUID(),
+				organizationId: LOCAL_ORG.id,
+				userId: created.id,
+				role: "admin",
+				createdAt: new Date(),
+			});
+			return created;
+		}
+		const winner = await findLocalUser(tx);
+		if (!winner) throw new Error("The local user exists but belongs to no organization");
+		return winner;
 	});
-
-	return { orgId: LOCAL_ORG.id };
 }
 
 export async function ensureOrganization(input: { id: string; name: string }, conn: DbConnection = db): Promise<void> {

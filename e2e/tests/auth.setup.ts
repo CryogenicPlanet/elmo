@@ -4,7 +4,7 @@ import { authStatePath, DEMO_CREDENTIALS, isDeploymentMode, TEST_USER, type Depl
 import {
   assertSessionAccepted,
   ensureActiveCloudPlan,
-  ensureDemoAccount,
+  ensurePasswordAccount,
   ensureOrgMembership,
   ensureUser,
   issueSessionCookie,
@@ -20,13 +20,17 @@ setup("authenticate", async ({ page, baseURL }, testInfo) => {
     throw new Error(`Setup project "${testInfo.project.name}" does not name a deployment mode`);
   }
 
+  if (mode === "local") {
+    await ensureAdminOfSeededBrand();
+    await page.context().storageState({ path: authStatePath(mode) });
+    return;
+  }
+
   if (mode === "whitelabel") {
     await authenticateWithSeededSession(page, baseURL!, await ensureAdminOfSeededBrand());
   } else {
     await authenticateWithPassword(page.request, mode);
   }
-
-  if (mode === "demo") await withDb((client) => ensureDemoAccount(client, DEMO_CREDENTIALS));
 
   await assertSessionAccepted(page.request, TEST_USER.email);
   await page.context().storageState({ path: authStatePath(mode) });
@@ -47,9 +51,13 @@ async function ensureAdminOfSeededBrand(mode?: DeploymentMode): Promise<string> 
  * cookie, so signing in before the admin grant would keep the old role all run.
  */
 async function authenticateWithPassword(request: APIRequestContext, mode: DeploymentMode): Promise<void> {
-  if (mode === "cloud") await markEmailVerified();
-  if (!(await userExists(TEST_USER.email))) {
-    await register(request, mode);
+  if (mode === "demo") {
+    await withDb(async (client) => {
+      await ensurePasswordAccount(client, TEST_USER);
+      await ensurePasswordAccount(client, { ...DEMO_CREDENTIALS, name: "Demo User" });
+    });
+  } else {
+    if (!(await userExists(TEST_USER.email))) await register(request);
     await markEmailVerified();
   }
 
@@ -60,24 +68,14 @@ async function authenticateWithPassword(request: APIRequestContext, mode: Deploy
   }
 }
 
-async function register(request: APIRequestContext, mode: DeploymentMode): Promise<void> {
-  if (mode === "demo") {
-    throw new Error(
-      `[auth.setup] demo: no account for ${TEST_USER.email}. ` +
-        `Demo has no signup — bootstrap the account by running the local project first.`,
-    );
-  }
-
+async function register(request: APIRequestContext): Promise<void> {
   const response = await request.post("/api/auth/sign-up/email", {
     data: { email: TEST_USER.email, password: TEST_USER.password, name: TEST_USER.name },
     failOnStatusCode: false,
   });
 
-  // Local's signup hook 500s inserting the "default" org the seeder already
-  // made, after the account is created. Only a failure that leaves no account
-  // behind counts.
-  if (!response.ok() && !(await userExists(TEST_USER.email))) {
-    throw new Error(`[auth.setup] ${mode}: sign-up failed: ${response.status()} ${await response.text()}`);
+  if (!response.ok()) {
+    throw new Error(`[auth.setup] sign-up failed: ${response.status()} ${await response.text()}`);
   }
 }
 

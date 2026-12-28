@@ -61,8 +61,9 @@ document as your \`client_id\` — the authorization server advertises
 **Method B.** An agent cannot register for a key itself. An organization owner or admin issues one
 from **Settings → API Keys** in the ${SITE_NAME} app, read-only or read-write, optionally limited to
 selected brands and given an expiry date. Ask for the narrowest brands and permissions the task
-needs. Self-hosted operators can also configure instance-wide admin keys with the
-\`ADMIN_API_KEYS\` environment variable.
+needs.
+
+A self-hosted instance has no accounts: its API and MCP endpoints answer without either method.
 
 ## Step 4 — Claim
 

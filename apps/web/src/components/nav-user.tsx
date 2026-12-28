@@ -167,8 +167,8 @@ export function NavUser({
 
 function AccountActions({ onNavigate }: { onNavigate: () => void }) {
 	const mode = useDeploymentMode();
-	const canLogOut = mode !== "demo";
-	const canChangePassword = mode === "local" || mode === "cloud";
+	const canLogOut = mode === "cloud" || mode === "whitelabel";
+	const canChangePassword = mode === "cloud";
 
 	return (
 		<>

@@ -15,7 +15,8 @@ Every deployment also documents its own connection at **Settings → MCP** in th
 sidebar: the endpoint on that instance's own address, snippets for the common clients, and the tools
 it registers.
 
-There are two ways to connect. Signing in from the client is the quickest, and the connection then
+A self-hosted instance needs [neither sign-in nor key](#self-hosting). On cloud there are two ways to
+connect. Signing in from the client is the quickest, and the connection then
 acts as you, in the workspaces you belong to. An API key is for a client that can't open a browser —
 a container, a scheduled job — and is also how you grant a client *less* than your own access.
 
@@ -35,7 +36,7 @@ by hand, or one `add-mcp` doesn't cover, follow its section below.
 ## Sign in from the client
 
 Give the client the URL and it opens a browser for you to sign in. There is no application to
-register first, on cloud or on your own instance.
+register first.
 
 ### Claude Code
 
@@ -293,16 +294,12 @@ OpenCode, in `opencode.json`:
 
 ## Self-hosting
 
-Nothing has to be turned on — the endpoint is there as soon as the instance is, and signing in from a
-client works against your instance the same way it does against cloud.
+The endpoint is there as soon as the instance is, and it asks for nothing: a self-hosted instance has
+no accounts, so give the client your own `/api/mcp` address and skip every sign-in step and API key
+above. Clients that insist on choosing an authentication method take **No sign in** or **None**.
 
-The one thing that has to be right is `APP_URL`: it must be the address clients actually reach you on,
-because that is where the sign-in flow is advertised from and what the tokens it issues are bound to.
-It has to be an HTTPS URL, or `localhost` — the app refuses to start otherwise, since a token bound to
-anything else is one no MCP client will accept.
-
-Keys come from the same organization settings page as on cloud, and instance-wide admin keys can also
-be configured server-side through the `ADMIN_API_KEYS` environment variable.
+Anyone who can reach that address can use it, so keep the instance on your own machine or a private
+network. See [deployment modes](/docs/developer-guide/configuration#deployment-modes).
 
 ## Try
 

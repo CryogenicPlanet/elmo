@@ -1,24 +1,17 @@
 /**
- * The pitch shown beside the sign-in and sign-up forms in local and cloud mode.
+ * The pitch shown beside the sign-in and sign-up forms in cloud.
  *
- * Sign-in is the highest-intent page either deployment has, so it carries the
- * argument for the product rather than just a card on an empty background: what
- * Elmo does, which engines it reaches, and — for a self-hosted instance — that
- * a managed option exists.
+ * Sign-in is the highest-intent page there is, so it carries the argument for
+ * the product rather than just a card on an empty background: what Elmo does
+ * and which engines it reaches.
  *
  * Demo and whitelabel deliberately never see this. A demo visitor has already
  * decided to look, and a whitelabel tenant is not ours to sell to.
  */
 
-import { IconCheck, IconCloud, IconEye } from "@tabler/icons-react";
+import { IconCheck, IconEye } from "@tabler/icons-react";
 import { PLANS, platformTierMembers } from "@workspace/config/plans";
-import {
-	cloudPricingUrl,
-	cloudSignupUrl,
-	demoSiteUrl,
-	marketingUrl,
-	type ReferralSource,
-} from "@workspace/config/referrals";
+import { cloudPricingUrl, demoSiteUrl, marketingUrl, type ReferralSource } from "@workspace/config/referrals";
 import { CUSTOMER_QUOTES } from "@workspace/ui/brand/customers";
 import { G2Stars } from "@workspace/ui/brand/g2-rating";
 import { ModelIcon } from "@workspace/ui/brand/model-icon";
@@ -76,46 +69,13 @@ const CLOUD_PITCH: Pitch = {
 	],
 };
 
-const SELF_HOSTED_PITCH: Pitch = {
-	get headline() {
-		return m.self_host_your_aeo();
-	},
-	bullets: [
-		{
-			get text() {
-				return m.track_your_ai_visibility();
-			},
-		},
-		{
-			get text() {
-				return m.unlimited_prompts_brands_and();
-			},
-		},
-		{
-			get text() {
-				return m.bring_your_own_model();
-			},
-		},
-		{
-			get text() {
-				return m.please_star_us_on();
-			},
-			href: GITHUB_URL,
-		},
-	],
-};
-
-type SalesPanelVariant = "cloud" | "self-hosted";
-
-export function SalesPanel({ variant, source }: { variant: SalesPanelVariant; source: ReferralSource }) {
-	const pitch = variant === "cloud" ? CLOUD_PITCH : SELF_HOSTED_PITCH;
-
+export function SalesPanel({ source }: { source: ReferralSource }) {
 	return (
 		<div className="flex flex-1 flex-col justify-between gap-8">
-			<h2 className="text-3xl font-semibold leading-[1.1] tracking-tight text-balance">{pitch.headline}</h2>
+			<h2 className="text-3xl font-semibold leading-[1.1] tracking-tight text-balance">{CLOUD_PITCH.headline}</h2>
 
 			<ul className="space-y-2.5">
-				{pitch.bullets.map((bullet) => (
+				{CLOUD_PITCH.bullets.map((bullet) => (
 					<li key={bullet.text} className="flex items-start gap-2.5 text-sm">
 						<IconCheck className="mt-0.5 size-4 shrink-0 text-primary" />
 						{bullet.href ? (
@@ -140,10 +100,7 @@ export function SalesPanel({ variant, source }: { variant: SalesPanelVariant; so
 
 			<EngineStrip />
 
-			<OfferCard
-				question={variant === "self-hosted" ? m.dont_want_to_self() : m.try_before_you_buy()}
-				offer={variant === "self-hosted" ? cloudOffer(source) : demoOffer(source)}
-			/>
+			<OfferCard question={m.try_before_you_buy()} offer={demoOffer(source)} />
 		</div>
 	);
 }
@@ -185,15 +142,8 @@ const demoOffer = (source: ReferralSource): Offer => ({
 	newTab: true,
 });
 
-const cloudOffer = (source: ReferralSource): Offer => ({
-	label: m.try_elmo_cloud(),
-	href: cloudSignupUrl(source),
-	icon: IconCloud,
-});
-
 /**
- * The secondary ask, in whichever form the deployment calls for: a way to see
- * Elmo before signing up, or the managed option for someone already running it.
+ * The secondary ask: a way to see Elmo before signing up.
  *
  * One way out, not a menu. The question and its answer are a single exchange,
  * so they share a line — the question anchored left, the answer right — and

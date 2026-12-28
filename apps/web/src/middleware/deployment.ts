@@ -2,7 +2,7 @@ import { createMiddleware } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { getDeployment } from "@workspace/deployment";
 import { deploymentOpenApiSpec } from "@/lib/api/openapi";
-import { evaluateDeploymentPolicy } from "@/lib/auth/policies";
+import { evaluateDeploymentPolicy, isCrossSiteRequest } from "@/lib/auth/policies";
 
 export const deploymentMiddleware = createMiddleware().server(async ({ next }) => {
 	const deployment = getDeployment();
@@ -13,6 +13,7 @@ export const deploymentMiddleware = createMiddleware().server(async ({ next }) =
 		pathname: url.pathname,
 		method: request.method,
 		authorizationHeader: request.headers.get("Authorization"),
+		crossSite: isCrossSiteRequest(request),
 	});
 
 	switch (result.action) {
@@ -28,7 +29,7 @@ export const deploymentMiddleware = createMiddleware().server(async ({ next }) =
 				{ status: result.status, headers: { "Content-Type": "application/json" } },
 			);
 		case "redirect":
-			throw Response.redirect(new URL(result.url, request.url), 302);
+			throw new Response(null, { status: 302, headers: { Location: result.url } });
 		case "serve-openapi":
 			throw Response.json(deploymentOpenApiSpec(deployment.branding, url.origin), {
 				headers: { "Content-Type": "application/json" },

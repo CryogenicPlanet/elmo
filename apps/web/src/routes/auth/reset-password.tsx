@@ -46,25 +46,22 @@ function ResetPasswordPage() {
 		return null;
 	}
 
-	return <ResetPasswordForm token={token} linkError={error} isCloud />;
+	return <ResetPasswordForm token={token} linkError={error} />;
 }
 
 export function ResetPasswordForm({
 	token,
 	linkError,
-	isCloud,
 }: {
 	token?: string;
 	/** Set by better-auth when the link is bad, in place of a token. */
 	linkError?: string;
-	isCloud?: boolean;
 }) {
 	const navigate = useNavigate();
 	const [newPassword, setNewPassword] = useState("");
 	const [confirmPassword, setConfirmPassword] = useState("");
 	const [error, setError] = useState<string | null>(null);
 	const [loading, setLoading] = useState(false);
-	const source = isCloud ? "cloud-signin" : "self-hosted-signin";
 
 	async function handleSubmit(e: React.FormEvent) {
 		e.preventDefault();
@@ -89,8 +86,8 @@ export function ResetPasswordForm({
 		}
 	}
 
-	const panel = <SalesPanel variant={isCloud ? "cloud" : "self-hosted"} source={source} />;
-	const footer = <SalesFooterLinks source={source} />;
+	const panel = <SalesPanel source="cloud-signin" />;
+	const footer = <SalesFooterLinks source="cloud-signin" />;
 
 	if (linkError || !token) {
 		return (

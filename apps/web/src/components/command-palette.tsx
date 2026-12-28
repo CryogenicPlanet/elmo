@@ -113,7 +113,12 @@ function PaletteItems({ scope, onClose }: { scope: ShellScope; onClose: () => vo
 		...(organization ? organizationNavGroups(organization, features, mode) : []),
 		{
 			label: m.admin(),
-			items: adminNavItems({ isAdmin, hasReportAccess, reportsEnabled: features?.reportGeneration ?? true }),
+			items: adminNavItems({
+				isAdmin,
+				hasReportAccess,
+				reportsEnabled: features?.reportGeneration ?? true,
+				accounts: features?.accounts ?? true,
+			}),
 		},
 	];
 	const filtered = hasActiveFilters(validateBrandFilterSearch(search));

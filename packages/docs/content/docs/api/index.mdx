@@ -4,7 +4,7 @@ description: Complete REST API documentation for Elmo's public API.
 updated: 2026-11-03
 ---
 
-Elmo provides a REST API for managing organizations and retrieving analytics programmatically. All endpoints require Bearer token authentication.
+Elmo provides a REST API for managing organizations and retrieving analytics programmatically. Endpoints on Elmo Cloud require Bearer token authentication; a self-hosted instance needs no key.
 
 **Base URL:** `/api/v1`
 
@@ -13,13 +13,15 @@ own spec — every instance serves that spec at `/api/v1/openapi.json`.
 
 ## Authentication
 
+A self-hosted instance has no accounts, so it answers every request that reaches it, with or without a key, and has no **API Keys** page. The rest of this section is about Elmo Cloud.
+
 Include your API key in the `Authorization` header:
 
 ```http
 Authorization: Bearer YOUR_API_KEY
 ```
 
-Organization owners and admins can issue API keys from **Settings → API Keys** in the organization's settings sidebar — keys belong to the organization, not to a brand. A key is issued either read-only or read-write, and can be restricted to selected brands and given an expiry date. Instance-wide admin keys can also be configured server-side via the `ADMIN_API_KEYS` environment variable.
+Organization owners and admins can issue API keys from **Settings → API Keys** in the organization's settings sidebar — keys belong to the organization, not to a brand. A key is issued either read-only or read-write, and can be restricted to selected brands and given an expiry date.
 
 To call the API from TypeScript or Python, use the [SDKs](/docs/api/sdks) rather than writing the
 requests yourself.

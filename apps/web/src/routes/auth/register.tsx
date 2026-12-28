@@ -49,36 +49,16 @@ function RegisterPage() {
 	const search = Route.useSearch();
 	const { returnTo } = search;
 	const context = useRouteContext({ strict: false }) as { clientConfig?: ClientConfig };
-	const canRegister = context.clientConfig?.canRegister ?? false;
 
-	if (!canRegister) {
+	if (!context.clientConfig?.features.selfServeSignup) {
 		window.location.href = "/auth/login";
 		return null;
 	}
 
-	return (
-		<RegisterForm
-			returnTo={returnTo}
-			attribution={attributionParams(search)}
-			isCloud={context.clientConfig?.mode === "cloud"}
-			hasUsers={context.clientConfig?.hasUsers ?? false}
-		/>
-	);
+	return <RegisterForm returnTo={returnTo} attribution={attributionParams(search)} />;
 }
 
-export function RegisterForm({
-	returnTo,
-	attribution,
-	isCloud,
-	hasUsers,
-}: {
-	returnTo?: string;
-	attribution?: AttributionParams;
-	isCloud?: boolean;
-	/** A local instance before its bootstrap signup has nowhere to send an existing account. */
-	hasUsers?: boolean;
-}) {
-	const navigate = useNavigate();
+export function RegisterForm({ returnTo, attribution }: { returnTo?: string; attribution?: AttributionParams }) {
 	const [name, setName] = useState("");
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
@@ -86,7 +66,6 @@ export function RegisterForm({
 	const [loading, setLoading] = useState(false);
 	const [pendingVerification, setPendingVerification] = useState(false);
 	const turnstile = useTurnstile();
-	const source = isCloud ? "cloud-signup" : "self-hosted-signup";
 
 	async function handleSubmit(e: React.FormEvent) {
 		e.preventDefault();
@@ -98,7 +77,7 @@ export function RegisterForm({
 				email,
 				password,
 				name,
-				...(isCloud && { callbackURL: safeReturnTo(returnTo) }),
+				callbackURL: safeReturnTo(returnTo),
 				fetchOptions: { headers: await turnstile.getCaptchaHeaders() },
 			});
 
@@ -110,13 +89,8 @@ export function RegisterForm({
 				return;
 			}
 
-			if (isCloud) {
-				setPendingVerification(true);
-				setLoading(false);
-				return;
-			}
-
-			navigate({ to: returnTo ?? "/app" });
+			setPendingVerification(true);
+			setLoading(false);
 		} catch (err) {
 			setError(err instanceof CaptchaError ? err.message : m.something_went_wrong_please());
 			setLoading(false);
@@ -129,30 +103,28 @@ export function RegisterForm({
 
 	return (
 		<AuthSplitLayout
-			title={isCloud ? m.start_tracking_your_ai() : m.create_your_admin_account()}
-			subtitle={isCloud ? m.plans_start_at_cloud({ price: CLOUD_ENTRY_PRICE_USD }) : m.this_is_owner_account()}
-			pitch={<SalesPanel variant={isCloud ? "cloud" : "self-hosted"} source={source} />}
-			footer={<SalesFooterLinks source={source} />}
+			title={m.start_tracking_your_ai()}
+			subtitle={m.plans_start_at_cloud({ price: CLOUD_ENTRY_PRICE_USD })}
+			pitch={<SalesPanel source="cloud-signup" />}
+			footer={<SalesFooterLinks source="cloud-signup" />}
 		>
-			{isCloud && (
-				<div className="space-y-4 w-full pb-4">
-					<Button
-						type="button"
-						variant="outline"
-						className="w-full"
-						onClick={() => authClient.signIn.social({ provider: "google", callbackURL: safeReturnTo(returnTo) })}
-					>
-						<IconBrandGoogle className="size-4" />
-						{m.continue_with_google()}
-					</Button>
-					<LegalConsentNotice action="continuing with Google" />
-					<div className="flex items-center gap-3">
-						<Separator className="flex-1" />
-						<span className="text-xs text-muted-foreground">{m.or_divider()}</span>
-						<Separator className="flex-1" />
-					</div>
+			<div className="space-y-4 w-full pb-4">
+				<Button
+					type="button"
+					variant="outline"
+					className="w-full"
+					onClick={() => authClient.signIn.social({ provider: "google", callbackURL: safeReturnTo(returnTo) })}
+				>
+					<IconBrandGoogle className="size-4" />
+					{m.continue_with_google()}
+				</Button>
+				<LegalConsentNotice action="continuing with Google" />
+				<div className="flex items-center gap-3">
+					<Separator className="flex-1" />
+					<span className="text-xs text-muted-foreground">{m.or_divider()}</span>
+					<Separator className="flex-1" />
 				</div>
-			)}
+			</div>
 			<form onSubmit={handleSubmit} className="space-y-4 w-full">
 				{error && (
 					<Alert variant="destructive">
@@ -194,7 +166,7 @@ export function RegisterForm({
 						onChange={(e) => setPassword(e.target.value)}
 						required
 						autoComplete="new-password"
-						minLength={isCloud ? 8 : 6}
+						minLength={8}
 					/>
 				</div>
 				{turnstile.widget}
@@ -203,24 +175,22 @@ export function RegisterForm({
 				</Button>
 				<LegalConsentNotice action="creating an account" />
 			</form>
-			{hasUsers && (
-				<p className="text-sm text-muted-foreground pt-4">
-					<RichMessage
-						message={m.already_have_account_sign}
-						tags={{
-							login: (children) => (
-								<Link
-									to="/auth/login"
-									search={{ ...(returnTo ? { returnTo } : {}), ...attribution }}
-									className="text-primary hover:underline font-medium"
-								>
-									{children}
-								</Link>
-							),
-						}}
-					/>
-				</p>
-			)}
+			<p className="text-sm text-muted-foreground pt-4">
+				<RichMessage
+					message={m.already_have_account_sign}
+					tags={{
+						login: (children) => (
+							<Link
+								to="/auth/login"
+								search={{ ...(returnTo ? { returnTo } : {}), ...attribution }}
+								className="text-primary hover:underline font-medium"
+							>
+								{children}
+							</Link>
+						),
+					}}
+				/>
+			</p>
 		</AuthSplitLayout>
 	);
 }

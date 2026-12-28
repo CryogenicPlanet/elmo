@@ -1,5 +1,6 @@
 /** An OAuth token or an API key, resolved to one principal so a tool never
  * learns which arrived. */
+import { getDeployment } from "@workspace/deployment";
 import { verifyMcpAccessToken } from "@workspace/lib/auth/server";
 import { db } from "@workspace/lib/db/db";
 import { oauthClient, user } from "@workspace/lib/db/schema";
@@ -80,7 +81,7 @@ const INVALID_TOKEN: ApiAuthFailure = {
 };
 
 export async function resolveMcpAuth(request: Request): Promise<McpAuthResult> {
-	if (presentsApiKey(request)) return resolveApiAuth(request);
+	if (!getDeployment().features.accounts || presentsApiKey(request)) return resolveApiAuth(request);
 	if (!request.headers.get("authorization")?.trim()) return { failure: MISSING_CREDENTIAL };
 	const asUser = await resolveOAuthPrincipal(request);
 	return asUser ? { auth: asUser } : { failure: INVALID_TOKEN };

@@ -44,6 +44,44 @@ export interface RequestInfo {
 	pathname: string;
 	method: string;
 	authorizationHeader?: string | null;
+	crossSite?: boolean;
+}
+
+/**
+ * Whether another website's page sent this request. A sibling subdomain counts: it is
+ * somebody else's page as far as this app is concerned. Clients that are not browsers send neither header.
+ */
+export function isCrossSiteRequest(request: Request): boolean {
+	const fetchSite = request.headers.get("Sec-Fetch-Site");
+	if (fetchSite) return fetchSite !== "same-origin" && fetchSite !== "none";
+
+	const origin = request.headers.get("Origin");
+	if (!origin) return false;
+	const host = request.headers.get("Host") ?? new URL(request.url).host;
+	return !URL.canParse(origin) || new URL(origin).host !== host;
+}
+
+const SIGN_IN_PAGES = ["/auth/", "/change-password/", "/accept-invitation/"];
+const SIGN_IN_ENDPOINTS = ["/api/auth/", "/.well-known/oauth-"];
+const PROGRAMMATIC_ENDPOINTS = ["/api/v1/", `${MCP_PATH}/`];
+
+/** Without accounts there is no credential to forge, so the browser's word on where a request came from is the guard. */
+function evaluateWithoutAccounts({ pathname, crossSite }: RequestInfo): DeploymentPolicyResult | null {
+	const under = (prefix: string) => `${pathname}/`.startsWith(prefix);
+	if (SIGN_IN_PAGES.some(under)) return { action: "redirect", url: "/app" };
+	if (SIGN_IN_ENDPOINTS.some(under)) {
+		return { action: "block", status: 404, error: "Not Found", message: "This instance has no accounts" };
+	}
+	if (crossSite && PROGRAMMATIC_ENDPOINTS.some(under)) {
+		return {
+			action: "block",
+			status: 403,
+			error: "Forbidden",
+			message: "Requests from other websites are refused",
+			code: "forbidden",
+		};
+	}
+	return null;
 }
 
 /** Doors onto things the app only ever does server-side. */
@@ -142,6 +180,11 @@ export function evaluateDeploymentPolicy(features: FeaturesConfig, request: Requ
 	const { pathname, method, authorizationHeader } = request;
 	const isWriteMethod = WRITE_METHODS.has(method);
 
+	if (!features.accounts) {
+		const refusal = evaluateWithoutAccounts(request);
+		if (refusal) return refusal;
+	}
+
 	const authEndpointRefusal = refuseAuthEndpoint(features, pathname, isWriteMethod);
 	if (authEndpointRefusal) return authEndpointRefusal;
 
@@ -151,7 +194,11 @@ export function evaluateDeploymentPolicy(features: FeaturesConfig, request: Requ
 	const isOpenApi = pathname === "/api/v1/openapi.json" || pathname === "/api/v1/openapi.json/";
 	if (isOpenApi && method === "GET") return { action: "serve-openapi" };
 
-	return refuseUnauthenticatedApiV1(pathname, authorizationHeader) ?? { action: "allow" };
+	if (features.accounts) {
+		const unauthenticated = refuseUnauthenticatedApiV1(pathname, authorizationHeader);
+		if (unauthenticated) return unauthenticated;
+	}
+	return { action: "allow" };
 }
 
 export function timingSafeStringEqual(a: string, b: string): boolean {

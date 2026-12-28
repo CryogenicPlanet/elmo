@@ -15,7 +15,7 @@ import { CopyField } from "@/components/copy-button";
 import { DemoModeAlert } from "@/components/demo-mode-alert";
 import { RichMessage } from "@/components/rich-message";
 import { useAppOrigin } from "@/hooks/use-app-origin";
-import { useBranding } from "@/hooks/use-deployment-features";
+import { useBranding, useDeploymentFeatures } from "@/hooks/use-deployment-features";
 import { pageHead } from "@/lib/route-head";
 import { m } from "@/paraglide/messages";
 import { listMcpToolsFn, type McpPageData } from "@/server/mcp";
@@ -50,8 +50,20 @@ interface ClientSnippet {
 interface ClientDocs {
 	value: string;
 	label: string;
+	/** Where the client's own sign-in step is all that separates it from an instance without accounts. */
+	open?: ClientSnippet;
 	signIn: ClientSnippet;
 	apiKey: ClientSnippet;
+}
+
+function inFile(file: string): ReactNode {
+	return (
+		<RichMessage
+			message={m.in_file}
+			inputs={{ file }}
+			tags={{ code: (children) => <InlineCode>{children}</InlineCode> }}
+		/>
+	);
 }
 
 function clientDocs(id: string, endpoint: string): ClientDocs[] {
@@ -70,6 +82,7 @@ function clientDocs(id: string, endpoint: string): ClientDocs[] {
 		{
 			value: "codex",
 			label: "Codex",
+			open: { code: `codex mcp add ${id} --url ${endpoint}` },
 			signIn: { code: `codex mcp add ${id} --url ${endpoint}\ncodex mcp login ${id}` },
 			apiKey: {
 				note: m.codex_reads_key_from(),
@@ -79,6 +92,10 @@ function clientDocs(id: string, endpoint: string): ClientDocs[] {
 		{
 			value: "cursor",
 			label: "Cursor",
+			open: {
+				note: inFile("~/.cursor/mcp.json"),
+				code: json({ mcpServers: { [id]: { url: endpoint } } }),
+			},
 			signIn: {
 				note: (
 					<RichMessage
@@ -105,19 +122,20 @@ function clientDocs(id: string, endpoint: string): ClientDocs[] {
 				code: `code --add-mcp '${JSON.stringify({ name: id, type: "http", url: endpoint })}'`,
 			},
 			apiKey: {
-				note: (
-					<RichMessage
-						message={m.in_file}
-						inputs={{ file: "mcp.json" }}
-						tags={{ code: (children) => <InlineCode>{children}</InlineCode> }}
-					/>
-				),
+				note: inFile("mcp.json"),
 				code: json({ servers: { [id]: { type: "http", url: endpoint, headers: bearer } } }),
 			},
 		},
 		{
 			value: "opencode",
 			label: "OpenCode",
+			open: {
+				note: inFile("opencode.json"),
+				code: json({
+					$schema: "https://opencode.ai/config.json",
+					mcp: { [id]: { type: "remote", url: endpoint, enabled: true } },
+				}),
+			},
 			signIn: {
 				note: (
 					<RichMessage
@@ -132,13 +150,7 @@ function clientDocs(id: string, endpoint: string): ClientDocs[] {
 				}),
 			},
 			apiKey: {
-				note: (
-					<RichMessage
-						message={m.in_file}
-						inputs={{ file: "opencode.json" }}
-						tags={{ code: (children) => <InlineCode>{children}</InlineCode> }}
-					/>
-				),
+				note: inFile("opencode.json"),
 				code: json({
 					$schema: "https://opencode.ai/config.json",
 					mcp: { [id]: { type: "remote", url: endpoint, enabled: true, headers: bearer } },
@@ -148,10 +160,10 @@ function clientDocs(id: string, endpoint: string): ClientDocs[] {
 	];
 }
 
-function Snippet({ heading, snippet }: { heading: string; snippet: ClientSnippet }) {
+function Snippet({ heading, snippet }: { heading?: string; snippet: ClientSnippet }) {
 	return (
 		<div className="space-y-1.5">
-			<h3 className="text-sm font-medium">{heading}</h3>
+			{heading && <h3 className="text-sm font-medium">{heading}</h3>}
 			{snippet.note && <p className="text-sm text-muted-foreground">{snippet.note}</p>}
 			<CodeBlock code={snippet.code} />
 		</div>
@@ -161,6 +173,7 @@ function Snippet({ heading, snippet }: { heading: string; snippet: ClientSnippet
 function McpSettingsPage() {
 	const { tools, readOnlyDeployment } = Route.useLoaderData();
 	const branding = useBranding();
+	const accounts = useDeploymentFeatures()?.accounts ?? true;
 	const origin = useAppOrigin();
 
 	const appName = branding?.name || DEFAULT_APP_NAME;
@@ -194,8 +207,14 @@ function McpSettingsPage() {
 					</TabsList>
 					{clients.map((client) => (
 						<TabsContent key={client.value} value={client.value} className="space-y-6 pt-4">
-							<Snippet heading={m.sign_in_with_oauth()} snippet={client.signIn} />
-							<Snippet heading={m.sign_in_with_api()} snippet={client.apiKey} />
+							{accounts ? (
+								<>
+									<Snippet heading={m.sign_in_with_oauth()} snippet={client.signIn} />
+									<Snippet heading={m.sign_in_with_api()} snippet={client.apiKey} />
+								</>
+							) : (
+								<Snippet snippet={client.open ?? client.signIn} />
+							)}
 						</TabsContent>
 					))}
 				</Tabs>

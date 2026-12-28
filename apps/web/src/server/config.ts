@@ -7,7 +7,6 @@ import { getDeploymentModeFromEnv, getEnvValidationState } from "@workspace/conf
 import type { ClientConfig } from "@workspace/config/types";
 import { getDeployment } from "@workspace/deployment";
 import { getDefaultDelayHours } from "@workspace/lib/constants";
-import { countUsers } from "@workspace/lib/db/provisioning";
 import { storedCredentialsLoaded, withStoredCredentials } from "@workspace/lib/secrets";
 
 export type PublicClientConfig = Omit<ClientConfig, "branding"> & {
@@ -30,13 +29,6 @@ function resolvePosthogKey(): string | undefined {
 	return process.env.VITE_POSTHOG_KEY ?? POSTHOG_PUBLIC_KEY;
 }
 
-/** Hands the account to every visitor, for an instance whose network already decides who can reach it. */
-function resolveAutoSignIn(): ClientConfig["autoSignIn"] {
-	const email = process.env.AUTO_SIGN_IN_EMAIL;
-	const password = process.env.AUTO_SIGN_IN_PASSWORD;
-	return email && password ? { email, password } : undefined;
-}
-
 export function resolveCrispWebsiteId(): string | undefined {
 	const mode = getDeploymentModeFromEnv();
 	if (mode !== "cloud" && mode !== "demo") return undefined;
@@ -47,13 +39,6 @@ export const getClientConfig = createServerFn({ method: "GET" }).handler(async (
 	const deployment = getDeployment();
 
 	const { onboardingRedirectUrl, ...serializableBranding } = deployment.branding;
-
-	const userCount = await countUsers();
-	const hasUsers = userCount > 0;
-	// Cloud is public self-serve, so registration is always open. Otherwise it's
-	// only reachable in local mode before the first user signs up — once the
-	// instance is bootstrapped, both the UI and API reject signups.
-	const canRegister = deployment.features.selfServeSignup || (deployment.mode === "local" && !hasUsers);
 
 	return {
 		mode: deployment.mode,
@@ -66,9 +51,6 @@ export const getClientConfig = createServerFn({ method: "GET" }).handler(async (
 			crispWebsiteId: resolveCrispWebsiteId(),
 		},
 		defaultDelayHours: getDefaultDelayHours(),
-		canRegister,
-		hasUsers,
-		autoSignIn: deployment.mode === "local" ? resolveAutoSignIn() : undefined,
 		turnstileSiteKey: deployment.mode === "cloud" ? process.env.VITE_TURNSTILE_SITE_KEY || undefined : undefined,
 	};
 });

@@ -4,7 +4,7 @@
  * form that would be refused.
  */
 import { IconAlertTriangle, IconCircleCheck, IconKey, IconPlus, IconX } from "@tabler/icons-react";
-import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
 import { orgLinkParams } from "@workspace/lib/app-urls";
 import { Alert, AlertDescription, AlertTitle } from "@workspace/ui/components/alert";
 import { Badge } from "@workspace/ui/components/badge";
@@ -61,6 +61,9 @@ import {
 } from "@/server/api-keys";
 
 export const Route = createFileRoute("/_authed/app/org/$org/settings/api-keys")({
+	beforeLoad: ({ context }) => {
+		if (context.clientConfig && !context.clientConfig.features.accounts) throw notFound();
+	},
 	loader: ({ context }): Promise<ApiKeysPageData> =>
 		listApiKeysFn({ data: { organizationId: context.organization.id } }),
 	staticData: { crumb: m.api_keys },

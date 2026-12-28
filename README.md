@@ -148,7 +148,7 @@ Elmo's MCP server lets an AI client read your visibility data and manage the pro
 
 - **Endpoint:** `https://app.elmohq.com/api/mcp` on Elmo Cloud, or `<APP_URL>/api/mcp` on a self-hosted instance
 - **Transport:** Streamable HTTP (remote server, nothing to install locally)
-- **Authentication:** sign in from the client with OAuth (no app to register), or send an API key from **Settings → API Keys** as `Authorization: Bearer elmo_...`. A key can be read-only and limited to selected brands.
+- **Authentication:** none on a self-hosted instance. On Elmo Cloud, sign in from the client with OAuth (no app to register), or send an API key from **Settings → API Keys** as `Authorization: Bearer elmo_...`. A key can be read-only and limited to selected brands.
 
 | Tool | What It Does |
 | --- | --- |

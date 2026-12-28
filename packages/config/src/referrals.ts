@@ -7,8 +7,6 @@ const DEMO_SITE_URL = "https://demo.elmohq.com";
 /** A closed set: in analytics a typo is indistinguishable from a real source. */
 export type ReferralSource =
 	| "cli"
-	| "self-hosted-signin"
-	| "self-hosted-signup"
 	| "cloud-signin"
 	| "cloud-signup"
 	| "marketing-cta"

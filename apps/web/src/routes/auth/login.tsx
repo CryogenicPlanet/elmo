@@ -1,10 +1,10 @@
 /**
  * /auth/login - Login page
  *
- * Local/cloud modes: email/password form beside the sales panel.
- * Demo mode: signs in to the shared account automatically — a demo visitor
+ * Cloud: email/password form beside the sales panel.
+ * Demo: signs in to the shared account automatically — a demo visitor
  * is already looking, and has nothing to buy.
- * Whitelabel mode: auto-redirects to Auth0 SSO (no form shown).
+ * Whitelabel: auto-redirects to Auth0 SSO (no form shown).
  */
 
 import { IconBrandGoogle } from "@tabler/icons-react";
@@ -80,9 +80,6 @@ function LoginPage() {
 	const destination = postSignInDestination(search);
 	const context = useRouteContext({ strict: false }) as { clientConfig?: ClientConfig };
 	const mode = context.clientConfig?.mode;
-	const canRegister = context.clientConfig?.canRegister ?? false;
-	const hasUsers = context.clientConfig?.hasUsers ?? false;
-	const autoSignIn = context.clientConfig?.autoSignIn;
 	const router = useRouter();
 
 	useEffect(() => {
@@ -99,24 +96,7 @@ function LoginPage() {
 		return <DemoLogin destination={destination} />;
 	}
 
-	if (autoSignIn) {
-		return <SharedLogin credentials={autoSignIn} destination={destination} />;
-	}
-
-	if (mode === "local" && !hasUsers) {
-		window.location.href = "/auth/register";
-		return null;
-	}
-
-	return (
-		<EmailPasswordLogin
-			destination={destination}
-			returnTo={returnTo}
-			attribution={attributionParams(search)}
-			isCloud={mode === "cloud"}
-			canRegister={canRegister}
-		/>
-	);
+	return <EmailPasswordLogin destination={destination} returnTo={returnTo} attribution={attributionParams(search)} />;
 }
 
 export function SSOLogin({ destination = "/app" }: { destination?: string }) {
@@ -151,26 +131,14 @@ export function SSOLogin({ destination = "/app" }: { destination?: string }) {
 
 const DEMO_CREDENTIALS = { email: "demo@elmohq.com", password: "demo" };
 
-export function DemoLogin({ destination }: { destination?: string }) {
-	return <SharedLogin credentials={DEMO_CREDENTIALS} destination={destination} subtitle={m.opening_demo_account()} />;
-}
-
-function SharedLogin({
-	credentials: { email, password },
-	destination = "/app",
-	subtitle,
-}: {
-	credentials: NonNullable<ClientConfig["autoSignIn"]>;
-	destination?: string;
-	subtitle?: string;
-}) {
+export function DemoLogin({ destination = "/app" }: { destination?: string }) {
 	const [error, setError] = useState<string | null>(null);
 
 	useEffect(() => {
 		let cancelled = false;
 
 		authClient.signIn
-			.email({ email, password })
+			.email(DEMO_CREDENTIALS)
 			.then((result) => {
 				if (cancelled) return;
 				if (result.error) {
@@ -186,11 +154,11 @@ function SharedLogin({
 		return () => {
 			cancelled = true;
 		};
-	}, [email, password, destination]);
+	}, [destination]);
 
 	if (error) return <SignInFailed error={error} />;
 
-	return <FullPageCard title={m.signing_in()} subtitle={subtitle} />;
+	return <FullPageCard title={m.signing_in()} subtitle={m.opening_demo_account()} />;
 }
 
 function SignInFailed({ error }: { error: string }) {
@@ -208,8 +176,8 @@ function SignInFailed({ error }: { error: string }) {
 	);
 }
 
-function signInErrorMessage(error: { code?: string; message?: string }, isCloud?: boolean) {
-	if (isCloud && error.code === "EMAIL_NOT_VERIFIED") {
+function signInErrorMessage(error: { code?: string; message?: string }) {
+	if (error.code === "EMAIL_NOT_VERIFIED") {
 		return m.please_verify_your_email();
 	}
 	if (isCaptchaRejection(error)) return captchaFailedMessage();
@@ -232,14 +200,10 @@ export function EmailPasswordLogin({
 	destination = "/app",
 	returnTo,
 	attribution,
-	isCloud,
-	canRegister,
 }: {
 	destination?: string;
 	returnTo?: string;
 	attribution?: AttributionParams;
-	isCloud?: boolean;
-	canRegister?: boolean;
 }) {
 	const navigate = useNavigate();
 	const [email, setEmail] = useState("");
@@ -247,12 +211,11 @@ export function EmailPasswordLogin({
 	const [error, setError] = useState<string | null>(null);
 	const [loading, setLoading] = useState(false);
 	const [lastLoginMethod, setLastLoginMethod] = useState<string | null>(null);
-	const source = isCloud ? "cloud-signin" : "self-hosted-signin";
 	const turnstile = useTurnstile();
 
 	useEffect(() => {
-		setLastLoginMethod(isCloud ? authClient.getLastUsedLoginMethod() : null);
-	}, [isCloud]);
+		setLastLoginMethod(authClient.getLastUsedLoginMethod());
+	}, []);
 
 	async function handleSubmit(e: React.FormEvent) {
 		e.preventDefault();
@@ -276,7 +239,7 @@ export function EmailPasswordLogin({
 					setLoading(false);
 					return;
 				}
-				setError(signInErrorMessage(result.error, isCloud));
+				setError(signInErrorMessage(result.error));
 				setLoading(false);
 				return;
 			}
@@ -291,30 +254,28 @@ export function EmailPasswordLogin({
 	return (
 		<AuthSplitLayout
 			title={m.welcome_back()}
-			subtitle={isCloud ? m.check_in_on_your() : m.sign_in_to_your_elmo()}
-			pitch={<SalesPanel variant={isCloud ? "cloud" : "self-hosted"} source={source} />}
-			footer={<SalesFooterLinks source={source} />}
+			subtitle={m.check_in_on_your()}
+			pitch={<SalesPanel source="cloud-signin" />}
+			footer={<SalesFooterLinks source="cloud-signin" />}
 		>
-			{isCloud && (
-				<div className="space-y-4 w-full pb-4">
-					<Button
-						type="button"
-						variant="outline"
-						className="relative w-full"
-						onClick={() => authClient.signIn.social({ provider: "google", callbackURL: destination })}
-					>
-						<IconBrandGoogle className="size-4" />
-						{m.continue_with_google()}
-						{lastLoginMethod === "google" && <LastUsedBadge />}
-					</Button>
-					<LegalConsentNotice action="continuing with Google" />
-					<div className="flex items-center gap-3">
-						<Separator className="flex-1" />
-						<span className="text-xs text-muted-foreground">{m.or_divider()}</span>
-						<Separator className="flex-1" />
-					</div>
+			<div className="space-y-4 w-full pb-4">
+				<Button
+					type="button"
+					variant="outline"
+					className="relative w-full"
+					onClick={() => authClient.signIn.social({ provider: "google", callbackURL: destination })}
+				>
+					<IconBrandGoogle className="size-4" />
+					{m.continue_with_google()}
+					{lastLoginMethod === "google" && <LastUsedBadge />}
+				</Button>
+				<LegalConsentNotice action="continuing with Google" />
+				<div className="flex items-center gap-3">
+					<Separator className="flex-1" />
+					<span className="text-xs text-muted-foreground">{m.or_divider()}</span>
+					<Separator className="flex-1" />
 				</div>
-			)}
+			</div>
 			<form onSubmit={handleSubmit} className="space-y-4 w-full">
 				{error && (
 					<Alert variant="destructive">
@@ -337,11 +298,9 @@ export function EmailPasswordLogin({
 				<div className="space-y-2">
 					<div className="flex items-center justify-between">
 						<Label htmlFor="password">{m.password()}</Label>
-						{isCloud && (
-							<Link to="/auth/forgot-password" className="text-xs text-primary hover:underline">
-								{m.forgot_password()}
-							</Link>
-						)}
+						<Link to="/auth/forgot-password" className="text-xs text-primary hover:underline">
+							{m.forgot_password()}
+						</Link>
 					</div>
 					<Input
 						id="password"
@@ -359,24 +318,22 @@ export function EmailPasswordLogin({
 					{lastLoginMethod === "email" && <LastUsedBadge />}
 				</Button>
 			</form>
-			{canRegister && (
-				<p className="text-sm text-muted-foreground pt-4">
-					<RichMessage
-						message={m.dont_have_account_create}
-						tags={{
-							register: (children) => (
-								<Link
-									to="/auth/register"
-									search={{ ...(returnTo ? { returnTo } : {}), ...attribution }}
-									className="text-primary hover:underline font-medium"
-								>
-									{children}
-								</Link>
-							),
-						}}
-					/>
-				</p>
-			)}
+			<p className="text-sm text-muted-foreground pt-4">
+				<RichMessage
+					message={m.dont_have_account_create}
+					tags={{
+						register: (children) => (
+							<Link
+								to="/auth/register"
+								search={{ ...(returnTo ? { returnTo } : {}), ...attribution }}
+								className="text-primary hover:underline font-medium"
+							>
+								{children}
+							</Link>
+						),
+					}}
+				/>
+			</p>
 		</AuthSplitLayout>
 	);
 }

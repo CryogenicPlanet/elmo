@@ -14,13 +14,11 @@ import { type ClientConfig, setMockClientConfig } from "./_mocks/config-client";
 import { setMockRouteContext } from "./_mocks/tanstack-router";
 
 const elmoConfig: ClientConfig = {
-	mode: "local",
+	mode: "cloud",
 	features: { readOnly: false, showOptimizeButton: false, canCreateBrands: true },
 	branding: { name: "Elmo", chartColors: DEFAULT_CHART_COLORS.map((c) => c) },
 	analytics: {},
 	defaultDelayHours: 24,
-	canRegister: true,
-	hasUsers: true,
 };
 
 /** The same tenant the sidebar, brand kit and export stories use. */
@@ -36,8 +34,6 @@ const whitelabelConfig: ClientConfig = {
 	},
 	analytics: {},
 	defaultDelayHours: 24,
-	canRegister: false,
-	hasUsers: true,
 };
 
 function Shell({ children }: { children: ReactNode }) {
@@ -65,7 +61,7 @@ export default {
 
 /** Cloud — Google, password recovery, and the pitch for signing up with us. */
 export const Cloud: StoryObj = {
-	render: () => <EmailPasswordLogin isCloud canRegister />,
+	render: () => <EmailPasswordLogin />,
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.queryByText("Last Used")).not.toBeInTheDocument();
@@ -77,7 +73,7 @@ export const Cloud: StoryObj = {
 export const CloudLastUsedGoogle: StoryObj = {
 	render: () => {
 		setMockLastLoginMethod("google");
-		return <EmailPasswordLogin isCloud canRegister />;
+		return <EmailPasswordLogin />;
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -90,7 +86,7 @@ export const CloudLastUsedGoogle: StoryObj = {
 export const CloudLastUsedEmail: StoryObj = {
 	render: () => {
 		setMockLastLoginMethod("email");
-		return <EmailPasswordLogin isCloud canRegister />;
+		return <EmailPasswordLogin />;
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -103,27 +99,11 @@ export const CloudLastUsedEmail: StoryObj = {
 export const CloudUnknownLoginMethod: StoryObj = {
 	render: () => {
 		setMockLastLoginMethod("unknown");
-		return <EmailPasswordLogin isCloud canRegister />;
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.queryByText("Last Used")).not.toBeInTheDocument();
-	},
-};
-
-/**
- * Self-hosted, once the instance has its account. Before that the page
- * redirects to sign-up, so there is no unbootstrapped story to tell.
- */
-export const SelfHosted: StoryObj = {
-	render: () => {
-		setMockLastLoginMethod("email");
 		return <EmailPasswordLogin />;
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.queryByText("Last Used")).not.toBeInTheDocument();
-		await expect(canvas.queryByRole("button", { name: /Google/ })).not.toBeInTheDocument();
 	},
 };
 

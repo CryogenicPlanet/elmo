@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { adminNavItems } from "@/lib/admin-nav";
 
-function links(flags: Parameters<typeof adminNavItems>[0]) {
-	return adminNavItems(flags).map((item) => [item.title, item.link.to]);
+function links(flags: Omit<Parameters<typeof adminNavItems>[0], "accounts">, accounts = true) {
+	return adminNavItems({ ...flags, accounts }).map((item) => [item.title, item.link.to]);
 }
 
 const allAdminLinks = [
@@ -33,6 +33,13 @@ describe("adminNavItems", () => {
 			expect(links({ isAdmin: true, hasReportAccess: true, reportsEnabled: true })).toEqual(allAdminLinks);
 		});
 
+		it("lists no users where there are no accounts", () => {
+			const titles = links({ isAdmin: true, hasReportAccess: true, reportsEnabled: true }, false).map(
+				([title]) => title,
+			);
+			expect(titles).toEqual(["Brands", "Reports", "Workflows", "Tools"]);
+		});
+
 		it("shows Reports to admins without report access", () => {
 			expect(links({ isAdmin: true, hasReportAccess: false, reportsEnabled: true })).toEqual(allAdminLinks);
 		});
@@ -58,7 +65,7 @@ describe("adminNavItems", () => {
 		});
 
 		it.each(nonAdminFlags)("never shows an /admin link (%o)", (flags) => {
-			for (const item of adminNavItems(flags)) {
+			for (const item of adminNavItems({ ...flags, accounts: true })) {
 				expect(item.link.to ?? "").not.toMatch(/^\/admin/);
 			}
 		});

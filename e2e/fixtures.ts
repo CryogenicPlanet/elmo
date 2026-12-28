@@ -186,9 +186,8 @@ export const API_KEYS = {
 
 /**
  * What e2e/modes.yaml publishes: one container per mode. Cloud signs accounts up
- * and deletes them, so it gets a database of its own. Demo shares local's on
- * purpose: it has no signup and is read-only, so it signs in with the account
- * local bootstrapped, as the public demo is deployed.
+ * and deletes them, so it gets a database of its own. Demo shares local's,
+ * as the public demo is a read-only view of a local install.
  */
 const MODE_STACKS = {
   local: { port: 1515, database: "elmo" },

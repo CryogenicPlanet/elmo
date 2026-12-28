@@ -321,7 +321,11 @@ async function askAccess(): Promise<{ publicUrl: URL | undefined; port: number }
 		message: "How will you access Elmo?",
 		options: [
 			{ value: "local" as const, label: "On this machine (localhost)" },
-			{ value: "public" as const, label: "From a domain (e.g. behind a reverse proxy)" },
+			{
+				value: "public" as const,
+				label: "From a domain (e.g. behind a reverse proxy)",
+				hint: "Elmo has no login, so the proxy must restrict who gets in",
+			},
 		],
 		initialValue: "local" as const,
 	});

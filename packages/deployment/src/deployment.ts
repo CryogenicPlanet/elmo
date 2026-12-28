@@ -12,6 +12,7 @@ type Env = Record<string, string | undefined>;
 
 export const FEATURES_BY_MODE: Record<DeploymentMode, FeaturesConfig> = {
 	local: {
+		accounts: false,
 		promotesCloud: false,
 		readOnly: false,
 		showOptimizeButton: false,
@@ -25,6 +26,7 @@ export const FEATURES_BY_MODE: Record<DeploymentMode, FeaturesConfig> = {
 		teamInvites: false,
 	},
 	demo: {
+		accounts: true,
 		promotesCloud: true,
 		readOnly: true,
 		showOptimizeButton: false,
@@ -38,6 +40,7 @@ export const FEATURES_BY_MODE: Record<DeploymentMode, FeaturesConfig> = {
 		teamInvites: false,
 	},
 	whitelabel: {
+		accounts: true,
 		promotesCloud: false,
 		readOnly: false,
 		showOptimizeButton: true,
@@ -51,6 +54,7 @@ export const FEATURES_BY_MODE: Record<DeploymentMode, FeaturesConfig> = {
 		teamInvites: false,
 	},
 	cloud: {
+		accounts: true,
 		promotesCloud: false,
 		readOnly: false,
 		showOptimizeButton: false,

@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { authClient } from "@workspace/lib/auth/client";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
@@ -25,6 +25,9 @@ import { getLocale } from "@/paraglide/runtime";
 import { type AdminUser, listAdminUsersFn } from "@/server/admin";
 
 export const Route = createFileRoute("/_authed/admin/users")({
+	beforeLoad: ({ context }) => {
+		if (context.clientConfig && !context.clientConfig.features.accounts) throw notFound();
+	},
 	staticData: { crumb: "Users" },
 	head: pageHead({ title: "Users", description: "Find a user and view the app as they see it." }),
 	component: AdminUsers,

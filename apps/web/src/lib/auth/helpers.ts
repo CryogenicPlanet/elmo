@@ -3,14 +3,13 @@ import { getDeployment } from "@workspace/deployment";
 import { db } from "@workspace/lib/db/db";
 import { brands, member, organization } from "@workspace/lib/db/schema";
 import { and, eq } from "drizzle-orm";
-import { auth } from "./server";
+import { currentSession } from "./current-session";
 import { AuthenticationRequiredError } from "./session-errors";
 
 type SessionLike = { user: { id: string; [key: string]: unknown }; session?: unknown };
 
 export async function getAuthSession() {
-	const headers = getRequestHeaders();
-	return auth.api.getSession({ headers });
+	return currentSession(getRequestHeaders());
 }
 
 export async function requireAuthSession() {

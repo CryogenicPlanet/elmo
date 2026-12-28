@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { resetDeploymentCache } from "@workspace/deployment";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { API_SCOPES } from "@/lib/api/scopes";
 import type { AdminAuth, ApiAuthResult, OrganizationAuth, UserAuth } from "@/lib/auth/api-auth";
 
@@ -129,6 +130,19 @@ describe("principalLabel", () => {
 });
 
 describe("resolveMcpAuth", () => {
+	beforeEach(() => {
+		resetDeploymentCache();
+		vi.stubEnv("DEPLOYMENT_MODE", "cloud");
+	});
+
+	it("asks nothing of a client where there are no accounts", async () => {
+		vi.stubEnv("DEPLOYMENT_MODE", "local");
+		resolveApiAuth.mockResolvedValue({ auth: adminKey });
+
+		const request = new Request("http://localhost/api/mcp", { method: "POST" });
+		await expect(resolveMcpAuth(request)).resolves.toEqual({ auth: adminKey });
+	});
+
 	it("accepts an API key without looking for a token", async () => {
 		resolveApiAuth.mockResolvedValue({ auth: orgKey });
 		await expect(resolveMcpAuth(bearer("elmo_live"))).resolves.toEqual({ auth: orgKey });

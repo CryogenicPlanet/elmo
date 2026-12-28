@@ -34,7 +34,10 @@ export function AppSidebar({ section, organization, brand }: AppSidebarProps) {
 
 	// A gate page offers no destinations: every link would either 404 or bounce
 	// the user straight back to the gate.
-	const adminItems = section === "account" ? [] : adminNavItems({ isAdmin, hasReportAccess, reportsEnabled });
+	const adminItems =
+		section === "account"
+			? []
+			: adminNavItems({ isAdmin, hasReportAccess, reportsEnabled, accounts: features?.accounts ?? true });
 
 	const groups: NavGroup[] = [
 		...(section === "brand" && organization && brand ? brandNavGroups(organization, brand) : []),

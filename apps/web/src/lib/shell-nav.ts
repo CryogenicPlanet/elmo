@@ -54,7 +54,9 @@ export function organizationNavGroups(
 		});
 	}
 
-	items.push({ title: m.api_keys(), link: { to: "/app/org/$org/settings/api-keys", params }, icon: IconKey });
+	if (features?.accounts) {
+		items.push({ title: m.api_keys(), link: { to: "/app/org/$org/settings/api-keys", params }, icon: IconKey });
+	}
 
 	const docs: NavItem[] = [
 		{ title: "API", link: { to: "/app/org/$org/settings/api", params }, icon: IconCode },

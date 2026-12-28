@@ -2,6 +2,8 @@ export type DeploymentMode = "whitelabel" | "local" | "demo" | "cloud";
 
 export interface FeaturesConfig {
 	readOnly: boolean;
+	/** Off in local: nobody signs in, and whoever can reach the instance is its one admin. */
+	accounts: boolean;
 	/** Elmo's hosted demo, not a self-hosted install made read-only with READ_ONLY=true. */
 	promotesCloud: boolean;
 	showOptimizeButton: boolean;
@@ -9,7 +11,7 @@ export interface FeaturesConfig {
 	canCreateBrands: boolean;
 	canCreateOrganizations: boolean;
 	canEditOrganizations: boolean;
-	/** Cloud only; local allows just the bootstrap signup (see ClientConfig.canRegister). */
+	/** Cloud only. */
 	selfServeSignup: boolean;
 	/** Cloud only. Gates the billing surfaces and plan enforcement. */
 	billing: boolean;
@@ -60,11 +62,6 @@ export interface ClientConfig {
 	analytics: AnalyticsConfig;
 	/** Prompt cadence in hours when a brand has no override. */
 	defaultDelayHours: number;
-	/** Cloud, and local until the first user is bootstrapped. */
-	canRegister: boolean;
-	hasUsers: boolean;
-	/** Local only. Public by design: whoever can open the app gets this account. */
-	autoSignIn?: { email: string; password: string };
 	turnstileSiteKey?: string;
 }
 
