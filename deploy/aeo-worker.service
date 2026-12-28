@@ -1,0 +1,17 @@
+[Unit]
+Description=AEO: Elmo worker, which asks the engines and judges the answers
+Requires=aeo-postgres.service
+After=aeo-postgres.service
+
+[Service]
+WorkingDirectory=%h/aeo/app/apps/worker
+EnvironmentFile=%h/aeo/env
+Environment=NODE_ENV=production
+ExecStart=%h/aeo/node/bin/node --import tsx --import ./src/instrument.ts src/index.ts
+Restart=always
+RestartSec=30
+TimeoutStopSec=60
+MemoryMax=4G
+
+[Install]
+WantedBy=default.target

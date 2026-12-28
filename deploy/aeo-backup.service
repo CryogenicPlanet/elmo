@@ -1,0 +1,9 @@
+[Unit]
+Description=AEO: nightly database dump, two weeks kept
+Requires=aeo-postgres.service
+After=aeo-postgres.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/aeo/env
+ExecStart=/bin/bash -euc 'mkdir -p %h/aeo/backups; f=%h/aeo/backups/elmo-$(date +%%F).dump; %h/aeo/pg/bin/pg_dump -Fc "$DATABASE_URL" -f "$f.part"; mv "$f.part" "$f"; find %h/aeo/backups -name "elmo-*.dump" -mtime +14 -delete'

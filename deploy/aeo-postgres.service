@@ -1,0 +1,15 @@
+[Unit]
+Description=AEO: Postgres
+
+[Service]
+Type=notify
+ExecStart=%h/aeo/pg/bin/postgres -D %h/aeo/data
+ExecReload=/bin/kill -HUP $MAINPID
+KillMode=mixed
+KillSignal=SIGINT
+TimeoutStopSec=60
+Restart=on-failure
+MemoryMax=3G
+
+[Install]
+WantedBy=default.target

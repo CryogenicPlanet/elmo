@@ -1,0 +1,16 @@
+[Unit]
+Description=AEO: Elmo web app
+Requires=aeo-postgres.service
+After=aeo-postgres.service
+
+[Service]
+WorkingDirectory=%h/aeo/app/apps/web
+EnvironmentFile=%h/aeo/env
+Environment=NODE_ENV=production HOST=127.0.0.1 PORT=3100
+ExecStart=%h/aeo/node/bin/node .output/server/index.mjs
+Restart=always
+RestartSec=5
+MemoryMax=2G
+
+[Install]
+WantedBy=default.target
