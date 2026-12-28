@@ -115,7 +115,7 @@ export const claudeCode: Provider = {
 			model: DEFAULT_MODEL,
 			webSearch,
 			timeoutMs: RESEARCH_TIMEOUT_MS,
-			extra: ["--json-schema", JSON.stringify(z.toJSONSchema(schema))],
+			extra: ["--json-schema", JSON.stringify(z.toJSONSchema(schema, { target: "draft-7" }))],
 		});
 		return { object: schema.parse(result.structured_output), modelVersion: model };
 	},
