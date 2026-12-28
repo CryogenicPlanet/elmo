@@ -9,6 +9,8 @@ const ENGINE = "claude-code";
 /** From `claude setup-token`. Unlike a full login it never rotates, and doesn't tell the model the account's email. */
 const TOKEN_FILE = "token";
 const DEFAULT_MODEL = "sonnet";
+/** Searching the web, not reasoning, is what is being measured. */
+const EFFORT = "low";
 const ANSWER_TIMEOUT_MS = 5 * 60_000;
 const RESEARCH_TIMEOUT_MS = 12 * 60_000;
 
@@ -74,7 +76,7 @@ async function ask(
 				"--disable-slash-commands",
 				...["--tools", tools, "--allowedTools", tools],
 				...["--system-prompt", "You are Claude, a helpful assistant."],
-				...["--model", model, "--output-format", "stream-json", "--verbose"],
+				...["--model", model, "--effort", EFFORT, "--output-format", "stream-json", "--verbose"],
 				...extra,
 			],
 			stdin: prompt,

@@ -250,11 +250,17 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 			"Set to 'luna' to judge mentions and sentiment with GPT-6 Luna through OpenAI's Decisions API and OPENAI_API_KEY, instead of with Jev.",
 	},
 	{
+		name: "MODEL_DELAY_HOURS",
+		scope: "server",
+		requiredBy: "optional",
+		description: "Models to run on their own cadence, such as claude-opus=168,chatgpt-sol=168. Not used in cloud.",
+	},
+	{
 		name: "SUBSCRIPTION_ENGINES_DIR",
 		scope: "server",
 		requiredBy: "optional",
 		description:
-			"Directory holding the sandboxed CLIs and logins behind the claude-code, codex and grok-build providers. Linux only: it needs bubblewrap.",
+			"Directory holding the sandboxed CLIs and logins behind the claude-code, codex, grok-build and antigravity providers. Linux only: it needs bubblewrap.",
 	},
 	{
 		name: "SUBSCRIPTION_CONCURRENCY",

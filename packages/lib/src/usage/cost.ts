@@ -21,6 +21,7 @@ const PROVIDER_COST_ESTIMATES_USD: Record<string, number> = {
 	"claude-code": 0,
 	codex: 0,
 	"grok-build": 0,
+	antigravity: 0,
 	stub: 0,
 };
 

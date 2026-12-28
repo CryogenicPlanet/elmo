@@ -8,7 +8,7 @@
 import type { Entitlements } from "@workspace/config/entitlements";
 import { KNOWN_MODELS } from "@workspace/config/models";
 import type { ModelConfig } from "@workspace/config/scrape-targets";
-import { getRunsPerPrompt } from "../constants";
+import { getModelDelayHours, getRunsPerPrompt } from "../constants";
 import { isGroundedApiTarget } from "../providers";
 import { selectTargetsForBrand } from "../providers/runner";
 
@@ -51,12 +51,13 @@ function unlimitedRunPlan(input: ResolveRunPlanInput): PromptRunPlan {
 	// only a name Elmo has never tracked still fails.
 	const configured = new Set(input.scrapeTargets.map((target) => target.model));
 	const picks = input.brand.enabledModels?.filter((model) => configured.has(model) || !(model in KNOWN_MODELS)) ?? null;
+	const modelDelays = getModelDelayHours();
 	const targets = selectTargetsForBrand(input.scrapeTargets, picks).map((config) => ({
 		config,
-		intervalHours: interval,
+		intervalHours: modelDelays.get(config.model) ?? interval,
 		replication: getRunsPerPrompt(),
 	}));
-	return { targets, rescheduleHours: targets.length > 0 ? interval : null };
+	return { targets, rescheduleHours: targets.length > 0 ? Math.min(...targets.map((t) => t.intervalHours)) : null };
 }
 
 /** A pick always means the ungrounded target, so picking a premium model can't quietly buy the grounded call. */

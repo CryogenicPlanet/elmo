@@ -57,6 +57,7 @@ const FANOUT_SUPPORT: Record<string, FanoutSupport> = {
 	"*:claude-code": SUPPORTED,
 	"*:codex": SUPPORTED,
 	"*:grok-build": SUPPORTED,
+	"*:antigravity": SUPPORTED,
 
 	"*:openrouter": NEVER,
 	"*:stub": NEVER,

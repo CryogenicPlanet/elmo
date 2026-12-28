@@ -24,6 +24,19 @@ export function getDefaultDelayHours(): number {
 	return parsed;
 }
 
+/** Cadences for the models in MODEL_DELAY_HOURS, such as `claude-opus=168`; the rest keep the brand's. */
+export function getModelDelayHours(): Map<string, number> {
+	const entries = (process.env.MODEL_DELAY_HOURS ?? "").split(",").filter((entry) => entry.trim());
+	return new Map(
+		entries.map((entry) => {
+			const [model, hours] = entry.split("=").map((part) => part.trim());
+			if (!model || !(Number(hours) > 0))
+				throw new Error(`Invalid MODEL_DELAY_HOURS entry: "${entry}" (need model=hours)`);
+			return [model, Number(hours)];
+		}),
+	);
+}
+
 export const MAX_COMPETITORS = 500;
 export const MAX_ALIASES = 50;
 export const MAX_PROMPTS = 100;

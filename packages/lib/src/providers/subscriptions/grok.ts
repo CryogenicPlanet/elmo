@@ -35,7 +35,11 @@ export const grokBuild: Provider = {
 			});
 			const events = jsonLines(stdout);
 			if (events.length === 0) throw new Error(`[${ENGINE}] exited ${code}: ${stderr.trim().slice(0, 500)}`);
-			return subscriptionResult(readMessagesStream(events, options?.version ?? "grok"));
+			const answer = readMessagesStream(events, options?.version ?? "grok");
+			// CLI 1.0.116 offers web_search but can't call it, and answers from memory instead.
+			if (options?.webSearch && answer.queries.length === 0)
+				throw new Error(`[${ENGINE}] answered without searching the web`);
+			return subscriptionResult(answer);
 		});
 	},
 };

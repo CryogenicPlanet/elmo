@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { extractRun } from "../../text-extraction";
 import { subscriptionResult } from "./answer";
+import { antigravityQuota, readAntigravityEvents } from "./antigravity";
 import { claudeQuota, readMessagesStream } from "./claude-code";
 import { codexQuota, readCodexEvents } from "./codex";
 import { createGate } from "./gate";
@@ -67,6 +68,20 @@ describe("reading a CLI's output", () => {
 		expect(citations.map((c) => c.url)).toEqual(["https://zen-browser.app/"]);
 	});
 
+	it("stores Gemini's answer and searches", () => {
+		const search = { tool_name: "search_web", tool_info: { parameters: { query: "arc alternatives" } } };
+		const events = [
+			{ event: "init", init: { model: "gemini-4-neon-low" } },
+			{ event: "step_update", step_update: { ...search, state: "ACTIVE" } },
+			{ event: "step_update", step_update: { ...search, state: "DONE" } },
+			{ event: "result", result: { status: "SUCCESS", response: "Try Zen." } },
+		];
+		const run = subscriptionResult(readAntigravityEvents(events, "m"));
+		expect(run).toMatchObject({ webQueries: ["arc alternatives"], modelVersion: "gemini-4-neon-low" });
+		expect(extractRun(run.rawOutput, "antigravity").textContent).toBe("Try Zen.");
+		expect(() => readAntigravityEvents(events.slice(0, -1), "m")).toThrow("without a result");
+	});
+
 	it("keeps parentheses that belong to a link", () => {
 		const answer = "[Arc](https://en.wikipedia.org/wiki/Arc_(web_browser)) (see https://arc.net).";
 		const { citations } = extractRun({ answer, retrieved: [] }, "codex");
@@ -89,6 +104,13 @@ describe("quota", () => {
 		const limits = { primary: { usedPercent: 1, resetsAt: 1799020989 }, secondary: null };
 		expect(codexQuota([{ id: 2, result: { rateLimits: limits } }])).toEqual([limits.primary]);
 		expect(() => codexQuota([])).toThrow("couldn't read");
+		const buckets = [{ remaining_fraction: 0.9, reset_time: "2026-12-31T00:00:00Z" }];
+		const groups = [
+			{ name: "Gemini Models", buckets },
+			{ name: "Claude and GPT models", buckets: [{ remaining_fraction: 0 }] },
+		];
+		expect(antigravityQuota([{ command: { data: { groups } } }])).toEqual([{ usedPercent: 10, resetsAt: 1798675200 }]);
+		expect(() => antigravityQuota([{ response: "" }])).toThrow("couldn't read");
 	});
 
 	it("stops calls at the ceiling until the window resets", async () => {

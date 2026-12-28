@@ -58,6 +58,7 @@ declare global {
 			readonly CLORO_API_KEY?: string;
 			readonly TYPESAFE_API_KEY?: string;
 			readonly MENTION_JUDGE?: string;
+			readonly MODEL_DELAY_HOURS?: string;
 			readonly SUBSCRIPTION_ENGINES_DIR?: string;
 			readonly SUBSCRIPTION_CONCURRENCY?: string;
 			readonly SUBSCRIPTION_MAX_USAGE_PERCENT?: string;

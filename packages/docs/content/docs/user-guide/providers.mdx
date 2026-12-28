@@ -284,14 +284,21 @@ On your own Linux server, Elmo can ask through a subscription you already pay fo
 | --- | --- | --- |
 | Claude | `claude:claude-code:online` | `claude-code/token`, from `claude setup-token` |
 | ChatGPT | `chatgpt:codex:online` | `codex/.codex/auth.json` |
-| Grok | `grok:grok-build:online` | `grok-build/.grok/auth.json` |
+| Google AI | `gemini:antigravity:online` | `antigravity/.gemini/antigravity-cli/antigravity-oauth-token-unified` |
 
 Set `SUBSCRIPTION_ENGINES_DIR` to a folder with those sign-ins and a `bin` folder for any app that isn't in `/usr/bin`. The worker needs [bubblewrap](https://github.com/containers/bubblewrap) (`bwrap`): each question runs in a sandbox that can't see the server's files or your personal instructions, so the answer isn't tailored to you.
 
 Two settings leave room for your own use of the plan:
 
 - `SUBSCRIPTION_CONCURRENCY` is how many questions each subscription answers at once. The default is 2.
-- `SUBSCRIPTION_MAX_USAGE_PERCENT` stops tracking once that share of a Claude or ChatGPT usage window is gone, whoever used it, until the window resets. The default is 50. Grok doesn't report its usage, so Elmo pauses it for an hour when it hits a limit.
+- `SUBSCRIPTION_MAX_USAGE_PERCENT` stops tracking once that share of a usage window is gone, whoever used it, until the window resets. The default is 50.
+
+To ask a stronger model now and then, add it under its own name and give it its own cadence, in hours. Its answers are charted separately. This asks Sonnet daily and Opus weekly:
+
+```bash
+SCRAPE_TARGETS=claude:claude-code:sonnet:online,claude-opus:claude-code:opus:online
+MODEL_DELAY_HOURS=claude-opus=168
+```
 
 These answers come from the vendor's model and web search, not its consumer app, so they can differ from what a person sees there. Check each vendor's terms before automating a subscription.
 

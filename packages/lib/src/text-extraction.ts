@@ -694,6 +694,7 @@ const EXTRACTORS: Record<string, Extractor> = {
 	"mistral-api": { text: extractTextFromMistral, citations: extractCitationsFromMistral },
 	"gemini-api": { text: extractTextFromGemini, citations: extractCitationsFromGemini },
 	"zai-api": { text: extractTextFromZai, citations: extractCitationsFromZai },
+	antigravity: SUBSCRIPTION,
 	"claude-code": SUBSCRIPTION,
 	codex: SUBSCRIPTION,
 	"grok-build": SUBSCRIPTION,

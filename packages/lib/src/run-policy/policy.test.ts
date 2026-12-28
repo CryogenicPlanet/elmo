@@ -5,7 +5,7 @@ import {
 	UNLIMITED_ENTITLEMENTS,
 } from "@workspace/config/entitlements";
 import { parseScrapeTargets } from "@workspace/config/scrape-targets";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { RUNS_PER_PROMPT_FALLBACK } from "../constants";
 import {
 	dailyRunCeiling,
@@ -566,5 +566,31 @@ describe("dailyRunCeiling", () => {
 	it("counts a custom premium cadence", () => {
 		const custom = cloudEntitlements("pro", { overrides: { premiumRunsPerDay: 2 } });
 		expect(dailyRunCeiling(custom)).toBe(Math.ceil(1.5 * (150 * 4 * 4 + 20 * 2)));
+	});
+});
+
+describe("MODEL_DELAY_HOURS", () => {
+	afterEach(() => vi.unstubAllEnvs());
+	const plan = () =>
+		resolvePromptRunPlan({
+			scrapeTargets: parseScrapeTargets("claude:claude-code:sonnet:online,claude-opus:claude-code:opus:online"),
+			brand: { enabledModels: null, delayOverrideHours: null },
+			prompt: { premiumModels: [] },
+			entitlements: UNLIMITED_ENTITLEMENTS,
+			defaultDelayHours: 24,
+		});
+
+	it("runs a listed model on its own cadence while the rest stay daily", () => {
+		vi.stubEnv("MODEL_DELAY_HOURS", "claude-opus=168");
+		const { targets, rescheduleHours } = plan();
+		expect(rescheduleHours).toBe(24);
+		const dayLater = new Date(NOW.getTime() + 24 * 3600 * 1000);
+		const lastRuns = new Map(targets.map((target) => [targetKey(target.config), NOW]));
+		expect(selectDueTargets(targets, lastRuns, dayLater).map((target) => target.config.model)).toEqual(["claude"]);
+	});
+
+	it("rejects an entry it can't read", () => {
+		vi.stubEnv("MODEL_DELAY_HOURS", "claude-opus");
+		expect(plan).toThrow("MODEL_DELAY_HOURS");
 	});
 });

@@ -121,6 +121,7 @@ export const SUBSCRIPTION_PROVIDER_LABELS = [
 	["claude-code", "Claude Subscription"],
 	["codex", "ChatGPT Subscription"],
 	["grok-build", "Grok Subscription"],
+	["antigravity", "Google AI Subscription"],
 ] as const;
 
 const PROVIDER_LABELS = new Map<string, string>([
